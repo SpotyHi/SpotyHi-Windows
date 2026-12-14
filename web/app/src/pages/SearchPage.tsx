@@ -241,6 +241,12 @@ export default function SearchPage() {
   const setSearch = (q: string, nextScope = scope) =>
     setParams({ ...(q ? { q } : {}), ...(nextScope === 'addons' ? { in: 'addons' } : {}) });
 
+  // The desktop's window controls sit over the top-right corner: keep the
+  // sticky search field clear of them on short windows.
+  const hasWindowControls = Boolean(
+    (window as { spotyhiDesktop?: { windowControls?: unknown } }).spotyhiDesktop?.windowControls,
+  );
+
   return (
     <>
       {/*
@@ -248,7 +254,7 @@ export default function SearchPage() {
         a layer behind it, not on the bar: an element with a backdrop-filter is a backdrop root, so
         the suggestions inside it could only blur the bar itself and showed the page underneath unblurred.
       */}
-      <div className="sticky top-0 z-[calc(var(--z-default)+5)] flex justify-center px-(--body-gutter) py-3 before:absolute before:inset-0 before:-z-1 before:bg-header-material before:[backdrop-filter:saturate(180%)_blur(20px)]">
+      <div className={`sticky top-0 z-[calc(var(--z-default)+5)] flex justify-center px-(--body-gutter) py-3${hasWindowControls ? ' pt-10' : ''} before:absolute before:inset-0 before:-z-1 before:bg-header-material before:[backdrop-filter:saturate(180%)_blur(20px)]`}>
         <SearchField initial={query} onSearch={(q) => setSearch(q)} />
       </div>
       <ScopePicker scope={scope} onChange={(next) => setSearch(query, next)} />
