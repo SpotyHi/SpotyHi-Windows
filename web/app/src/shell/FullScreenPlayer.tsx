@@ -352,6 +352,8 @@ export function FullScreenPlayer() {
   const [blurReady, setBlurReady] = useState(false);
   // Audio-only: the video and the artwork off, the controls where they are.
   const [artHidden, setArtHidden] = useState(false);
+  // With "Prefer Music Only" there is no video to show or hide.
+  const preferMusicOnly = usePlayer((s) => s.preferMusicOnly);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const volumeHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { maximized: windowMaximized, fullscreen: windowFullScreen, toggle: toggleWindowFullScreen } = useWindowFullScreen(
@@ -824,15 +826,17 @@ export function FullScreenPlayer() {
         <ChevronDown size={22} />
       </button>
       {/* Audio only: the video and the artwork off, the player controls stay. */}
-      <button
-        data-fs-corner
-        className={`${corner} top-4 left-16`}
-        aria-label={artHidden ? 'Show the video' : 'Hide the video'}
-        title={artHidden ? 'Show the video' : 'Hide the video (audio only)'}
-        onClick={() => setArtHidden((value) => !value)}
-      >
-        {artHidden ? <Eye size={18} /> : <EyeOff size={18} />}
-      </button>
+      {!preferMusicOnly && (
+        <button
+          data-fs-corner
+          className={`${corner} top-4 left-16`}
+          aria-label={artHidden ? 'Show the video' : 'Hide the video'}
+          title={artHidden ? 'Show the video' : 'Hide the video (audio only)'}
+          onClick={() => setArtHidden((value) => !value)}
+        >
+          {artHidden ? <Eye size={18} /> : <EyeOff size={18} />}
+        </button>
+      )}
       {/* The music video's quality, just inside the full-screen button. */}
       {video && (
         <div
