@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { PageHeader } from '@/components/PageHeader';
 import { Shelves, TrackShelf } from '@/components/music/ShelfView';
 import { LoadError, LoadMoreError, NeedsExtension } from '@/components/music/States';
-import { useHome, useLibrary, useYouTubeReady } from '@/data/music/queries';
+import { useHome, useLibrary, useSignedIn, useYouTubeReady } from '@/data/music/queries';
+import { AccountButton } from '@/shell/AccountButton';
 import type { Track } from '@/data/music/types';
 import { HomeSkeleton } from '@/skeletons/PageSkeletons';
 import { ShelfSkeleton } from '@/skeletons/ShelfSkeleton';
@@ -10,6 +11,21 @@ import { ShelfSkeleton } from '@/skeletons/ShelfSkeleton';
 const RECENT_TITLE = 'Recently Played';
 const RECENT_LIMIT = 20;
 const RECENT_SOURCE = { title: RECENT_TITLE, type: 'home' as const };
+
+/** Below the Home title, until the YouTube account is signed in. */
+function SignInToSeeMore() {
+  const signedIn = useSignedIn();
+  if (signedIn) return null;
+  return (
+    <div className="mx-(--body-gutter) mt-3 flex items-center justify-between gap-4 rounded-[14px] bg-quinary px-4 py-3 ring-1 ring-white/[0.07]">
+      <div className="min-w-0">
+        <div className="type-title-3-emphasized">Sign in to see more</div>
+        <div className="type-callout text-secondary">Your library, playlists and recommendations.</div>
+      </div>
+      <AccountButton />
+    </div>
+  );
+}
 
 /**
  * The account's listening history, newest first, one row per song
@@ -71,6 +87,7 @@ export default function HomePage() {
   return (
     <>
       <PageHeader title="Home" />
+      <SignInToSeeMore />
       {recent.length > 0 && <TrackShelf title={RECENT_TITLE} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />}
       <Shelves shelves={shelves} />
       <div ref={sentinel} />
