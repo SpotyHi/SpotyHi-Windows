@@ -1,0 +1,58 @@
+name: Windows Desktop
+
+# Spooty for Windows: the site in web/app, the bridge in web/extension, and the
+# Electron shell in web/desktop packaged as an NSIS installer (.exe).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: web
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the site and the app
+        run: pnpm --filter @spotyhi/desktop build:app
+        env:
+          VITE_PARTY_SERVER_URL: ${{ secrets.VITE_PARTY_SERVER_URL || vars.VITE_PARTY_SERVER_URL || 'https://party.example.com' }}
+          SPOTYHI_ADDON_AUTH_URL: ${{ secrets.SPOTYHI_ADDON_AUTH_URL }}
+
+      - name: Package
+        working-directory: web/desktop
+        run: pnpm exec electron-builder --win --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Spooty-Windows
+          path: web/desktop/release/*.exe
+          if-no-files-found: error
