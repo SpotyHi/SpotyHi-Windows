@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useParams } from 'react-router';
 import { DetailHeader } from '@/components/music/DetailHeader';
 import { playList, shuffleList } from '@/components/music/play';
+import { PlaylistActions } from '@/components/music/PlaylistActions';
 import { LoadError, LoadMoreError, NeedsExtension } from '@/components/music/States';
 import { TrackList } from '@/components/music/TrackList';
 import { usePlaylist, useYouTubeReady } from '@/data/music/queries';
@@ -29,6 +30,9 @@ export default function PlaylistPage() {
 
   const tracks = playlist.data.pages.flatMap((page) => page.tracks);
   const context = { source: { title: header.title, type: 'playlist' as const, id } };
+  // Own playlist: the header's menu says so, or YouTube offers "Remove from
+  // playlist" on its rows (only an editable list gets that).
+  const editable = header.editable || tracks.some((track) => !!track.removal);
   return (
     <>
       <DetailHeader
@@ -37,6 +41,7 @@ export default function PlaylistPage() {
         canPlay={tracks.length > 0}
         onPlay={() => playList(tracks, 0, context)}
         onShuffle={() => shuffleList(tracks, context)}
+        extra={editable ? <PlaylistActions playlistId={id} title={header.title} /> : undefined}
       />
       <TrackList tracks={tracks} variant="playlist" onNearEnd={onNearEnd} source={context.source} />
       {isFetchingNextPage && <div className="flex justify-center py-5 type-callout text-secondary">Loading more songs…</div>}

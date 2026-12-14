@@ -23,9 +23,12 @@ import {
   fetchLibraryPlaylists,
   fetchLikeStatus,
   fetchPlaylist,
+  createPlaylist,
+  deletePlaylist,
   fetchPlaylistOptions,
   fetchSearch,
   fetchSuggestions,
+  renamePlaylist,
   setListSaved,
   setTrackLiked,
   setTrackDisliked,
@@ -308,6 +311,46 @@ export function useAddToPlaylist() {
     onSettled: (_data, _error, { playlistId }) => {
       void queryClient.invalidateQueries({ queryKey: ['music', 'playlist', playlistId] });
       void queryClient.invalidateQueries({ queryKey: ['music', 'playlist', `VL${playlistId.replace(/^VL/, '')}`] });
+    },
+  });
+}
+
+/** Everything that lists the user's playlists, refetched after they change. */
+function invalidatePlaylistLists(): void {
+  void queryClient.invalidateQueries({ queryKey: ['music', 'library'] });
+  void queryClient.invalidateQueries({ queryKey: ['music', 'playlist-options'] });
+}
+
+/** Make a playlist (optionally with its first songs): the sidebar and All Playlists refresh. */
+export function useCreatePlaylist() {
+  return useMutation({
+    mutationFn: ({ title, videoIds }: { title: string; videoIds: string[] }) => createPlaylist(title, videoIds),
+    onSettled: invalidatePlaylistLists,
+  });
+}
+
+/** Rename a playlist the account owns; its page and both lists refresh. */
+export function useRenamePlaylist() {
+  return useMutation({
+    mutationFn: ({ playlistId, title }: { playlistId: string; title: string }) => renamePlaylist(playlistId, title),
+    onSettled: (_data, _error, { playlistId }) => {
+      invalidatePlaylistLists();
+      const bare = playlistId.replace(/^VL/, '');
+      void queryClient.invalidateQueries({ queryKey: ['music', 'playlist', bare] });
+      void queryClient.invalidateQueries({ queryKey: ['music', 'playlist', `VL${bare}`] });
+    },
+  });
+}
+
+/** Delete a playlist the account owns; its page is dropped and the lists refresh. */
+export function useDeletePlaylist() {
+  return useMutation({
+    mutationFn: ({ playlistId }: { playlistId: string }) => deletePlaylist(playlistId),
+    onSettled: (_data, _error, { playlistId }) => {
+      invalidatePlaylistLists();
+      const bare = playlistId.replace(/^VL/, '');
+      void queryClient.removeQueries({ queryKey: ['music', 'playlist', bare] });
+      void queryClient.removeQueries({ queryKey: ['music', 'playlist', `VL${bare}`] });
     },
   });
 }

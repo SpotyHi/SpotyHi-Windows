@@ -44,8 +44,9 @@ export function useIsDarkTheme(): boolean {
 /** Scales a #rrggbb colour's channels, to keep a bright artwork tint from lighting up a dark page. */
 function darken(hex: string, factor: number): string {
   const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!match) return hex;
-  const value = Number.parseInt(match[1], 16);
+  const channels = match?.[1];
+  if (!channels) return hex;
+  const value = Number.parseInt(channels, 16);
   const channel = (shift: number) => Math.round(((value >> shift) & 0xff) * factor);
   return `#${((channel(16) << 16) | (channel(8) << 8) | channel(0)).toString(16).padStart(6, '0')}`;
 }

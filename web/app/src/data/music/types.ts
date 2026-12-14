@@ -110,6 +110,8 @@ export interface AlbumPage extends HeaderInfo {
 export interface PlaylistPage extends HeaderInfo {
   id: string;
   tracks: Track[];
+  /** The account owns it, so YouTube offers editing it: Rename and Delete show. */
+  editable: boolean;
 }
 
 export interface ArtistPage {

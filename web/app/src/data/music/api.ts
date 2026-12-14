@@ -316,6 +316,28 @@ export async function addToPlaylist(playlistId: string, videoId: string): Promis
 }
 
 /**
+ * Renames a playlist the account owns, as ytmusicapi's edit_playlist does
+ * (InnerTube `browse/edit_playlist` with a rename action).
+ */
+export async function renamePlaylist(playlistId: string, title: string): Promise<void> {
+  const yt = await getSignedInnertube();
+  await yt.actions.execute('/browse/edit_playlist', {
+    playlistId: playlistId.replace(/^VL/, ''),
+    actions: [{ action: 'ACTION_SET_PLAYLIST_NAME', playlistName: title }],
+    client: 'YTMUSIC',
+  });
+}
+
+/** Deletes a playlist the account owns (InnerTube `playlist/delete`). */
+export async function deletePlaylist(playlistId: string): Promise<void> {
+  const yt = await getSignedInnertube();
+  await yt.actions.execute('/playlist/delete', {
+    playlistId: playlistId.replace(/^VL/, ''),
+    client: 'YTMUSIC',
+  });
+}
+
+/**
  * A new private playlist holding [videoIds], as YtMusicRepository.createPlaylist
  * makes one (InnerTube `playlist/create`). Returns its id, without the VL.
  */

@@ -16,7 +16,7 @@ import { releaseMemoryWhileHidden } from './memory';
 import { closeToTray, flushDesktopSettings, onSessionEnd, settingsNow, setUpTray } from './tray';
 import { setUpThumbar, type ThumbarController } from './thumbar';
 import { ensureAppFolders } from './appPaths';
-import { revealDownload, saveDownload } from './downloads';
+import { listDownloads, removeDownload, revealDownload, saveDownload } from './downloads';
 import { configFlush, configGet, configSet } from './configStore';
 import { playbackFlush, playbackGet, playbackSaveNow, playbackSet } from './playbackStore';
 import { browserWindows, closeBrowserWindow, openBrowserWindow, openExternally, opensInApp } from './windows';
@@ -332,6 +332,8 @@ app.whenReady().then(async () => {
     fromPage(event) ? saveDownload(name, extension, bytes) : null,
   );
   ipcMain.handle('spotyhi-downloads:reveal', (event, path: unknown) => (fromPage(event) ? revealDownload(path) : false));
+  ipcMain.handle('spotyhi-downloads:list', (event) => (fromPage(event) ? listDownloads() : []));
+  ipcMain.handle('spotyhi-downloads:remove', (event, path: unknown) => (fromPage(event) ? removeDownload(path) : false));
   ipcMain.handle('spotyhi-config:get', (event) => (fromPage(event) ? configGet() : null));
   ipcMain.handle('spotyhi-config:set', (event, patch: unknown) => {
     if (!fromPage(event)) return null;

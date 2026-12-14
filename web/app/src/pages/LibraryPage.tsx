@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, useParams } from 'react-router';
+import { Plus } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
 import { CircleLockup, SquareLockup, VideoLockup } from '@/components/music/Lockups';
 import { EmptyState, LoadError, LoadMoreError, NeedsExtension } from '@/components/music/States';
@@ -7,8 +8,13 @@ import { TrackList } from '@/components/music/TrackList';
 import { isLibrarySection, LIBRARY_SECTIONS } from '@/data/music/library';
 import { useLibrary, useSignedIn, useYouTubeReady } from '@/data/music/queries';
 import { useYtAuth } from '@/extension/useYtAuth';
+import { openNewPlaylist } from '@/shell/PlaylistNameDialog';
 import { PlainSkeleton } from '@/skeletons/PageSkeletons';
 import { seeAllGrid, seeAllTracks } from './pageStyles';
+
+/** The "New playlist" pill over the All Playlists grid. */
+const newPlaylistButton =
+  'inline-flex h-9 items-center gap-1.5 rounded-pill bg-pill-bg px-4 type-title-3-emphasized text-pill transition-opacity duration-150 hover:opacity-90';
 
 /** Asks for the next page when [target] scrolls into view. */
 function useLoadMore(onVisible: (() => void) | null) {
@@ -60,6 +66,14 @@ export default function LibraryPage() {
   return (
     <>
       <PageHeader title={title} />
+      {section === 'playlists' && (
+        <div className="mx-(--body-gutter) mb-4">
+          <button className={newPlaylistButton} onClick={() => openNewPlaylist()}>
+            <Plus size={16} strokeWidth={2.4} />
+            <span>New playlist</span>
+          </button>
+        </div>
+      )}
       {!grid.length && !tracks.length && <EmptyState title="Nothing here yet" />}
       {grid.length > 0 && (
         <ul className={seeAllGrid} data-wide={grid.every((i) => i.wide) || undefined}>

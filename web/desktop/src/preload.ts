@@ -35,6 +35,8 @@ contextBridge.exposeInMainWorld('spotyhiDesktop', {
     save: (name: string, extension: string, bytes: Uint8Array) =>
       ipcRenderer.invoke('spotyhi-downloads:save', name, extension, bytes),
     reveal: (path: string | null) => ipcRenderer.invoke('spotyhi-downloads:reveal', path),
+    list: () => ipcRenderer.invoke('spotyhi-downloads:list'),
+    remove: (path: string) => ipcRenderer.invoke('spotyhi-downloads:remove', path),
   },
   config: {
     get: () => ipcRenderer.invoke('spotyhi-config:get'),

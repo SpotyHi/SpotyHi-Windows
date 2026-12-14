@@ -64,6 +64,15 @@ export interface ThumbarState {
   repeat: 'off' | 'all' | 'one';
 }
 
+/** A saved song in Music/Spooty/downloads, as the Downloads page lists it. */
+export interface DownloadedListing {
+  name: string;
+  size: number;
+  /** File-modified time, in milliseconds. */
+  mtime: number;
+  path: string;
+}
+
 interface DesktopApi {
   platform: string;
   settings: {
@@ -78,6 +87,10 @@ interface DesktopApi {
     save(name: string, extension: string, bytes: Uint8Array): Promise<string | null>;
     /** Shows a saved file in the file manager (the folder, given null). */
     reveal(path: string | null): Promise<boolean>;
+    /** Every saved song, newest first, for the Downloads page. */
+    list(): Promise<DownloadedListing[]>;
+    /** Deletes one saved song; true when it went. */
+    remove(path: string): Promise<boolean>;
   };
   config?: {
     get(): Promise<Record<string, unknown>>;

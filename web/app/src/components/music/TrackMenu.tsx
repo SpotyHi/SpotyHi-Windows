@@ -69,6 +69,7 @@ import { useTrackLog } from '@/playback/trackLog';
 import { useVersionSwitch, versionsOf } from '@/playback/versionSwitch';
 import { describeStream } from '@/shell/NerdStats';
 import { albumPageFor, artistPageFor } from '@/shell/nowPlayingLinks';
+import { openNewPlaylist } from '@/shell/PlaylistNameDialog';
 import { openSongInfo } from '@/shell/SongInfoDialog';
 import { convertVersion, revertToOriginal, upgradeQuality, usePlayer } from '@/state/player';
 import { copyText, toast } from '@/state/toast';
@@ -93,18 +94,9 @@ function PlaylistChoices({ videoId, onDone, onBack }: { videoId: string; onDone:
       <MenuHeader>Add to Playlist</MenuHeader>
       <MenuItem
         onSelect={() => {
-          const title = window.prompt('New playlist name');
-          if (!title?.trim()) return;
-          void (async () => {
-            try {
-              const { createPlaylist } = await import('@/data/music/api');
-              await createPlaylist(title.trim(), [videoId]);
-              toast(`Created ${title.trim()}`);
-              await options.refetch();
-            } catch {
-              toast('Couldn’t create the playlist');
-            }
-          })();
+          // Electron blocks window.prompt: the name is asked in the app's dialog.
+          onDone();
+          openNewPlaylist([videoId]);
         }}
       >
         New playlist

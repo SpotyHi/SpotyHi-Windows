@@ -1,6 +1,6 @@
 import { shell } from 'electron';
 import { existsSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { readdir, stat, unlink, writeFile } from 'node:fs/promises';
 import { extname, join, normalize, relative, sep } from 'node:path';
 import { ensureAppFolders } from './appPaths';
 
@@ -52,4 +52,51 @@ export function revealDownload(path: unknown): boolean {
   }
   void shell.openPath(dir);
   return false;
+}
+
+export interface DownloadedListing {
+  name: string;
+  size: number;
+  /** File-modified time, in milliseconds. */
+  mtime: number;
+  path: string;
+}
+
+/** Deletes one saved song; only files inside the downloads folder go. */
+export async function removeDownload(path: unknown): Promise<boolean> {
+  if (typeof path !== 'string') return false;
+  const dir = downloadsDir();
+  const target = normalize(path);
+  const rel = relative(dir, target);
+  if (!rel || rel.startsWith('..') || rel.includes(`..${sep}`) || !AUDIO_EXTENSIONS.has(extname(target).toLowerCase())) return false;
+  try {
+    await unlink(target);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Every saved song in the downloads folder, newest first (the Downloads page lists these). */
+export async function listDownloads(): Promise<DownloadedListing[]> {
+  const dir = downloadsDir();
+  let names: string[];
+  try {
+    names = await readdir(dir);
+  } catch {
+    return [];
+  }
+  const listed = await Promise.all(
+    names.map(async (name): Promise<DownloadedListing | null> => {
+      const path = join(dir, name);
+      try {
+        const info = await stat(path);
+        if (!info.isFile() || !AUDIO_EXTENSIONS.has(extname(name).toLowerCase())) return null;
+        return { name: name.replace(extname(name), ''), size: info.size, mtime: info.mtimeMs, path };
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return listed.filter((entry): entry is DownloadedListing => entry !== null).sort((a, b) => b.mtime - a.mtime);
 }

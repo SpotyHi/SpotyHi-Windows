@@ -303,8 +303,38 @@ export function mapPlaylist(id: string, playlist: { header?: unknown; items: rea
   return {
     id,
     ...headerInfo(header?.type === 'MusicResponsiveHeader' ? header : undefined),
+    editable: headerEditable(header),
     tracks: playlist.items.map(mapTrack).filter((t): t is Track => !!t),
   };
+}
+
+/**
+ * True when the header's own menu offers editing: YouTube words it "Delete
+ * playlist" (and offers rename) only in the menu of a playlist the account
+ * owns, so the page can show Rename and Delete just there. Matched on menu
+ * items (a label with an endpoint), not on any text, so a description that
+ * merely says "delete playlist" cannot qualify someone else's playlist.
+ */
+function headerEditable(header: unknown): boolean {
+  let found = false;
+  const seen = new Set<unknown>();
+  const walk = (node: unknown, depth: number): void => {
+    if (found || node == null || typeof node !== 'object' || depth > 16 || seen.has(node)) return;
+    seen.add(node);
+    if (Array.isArray(node)) {
+      for (const value of node) walk(value, depth + 1);
+      return;
+    }
+    const record = node as Record<string, unknown>;
+    const label = record.text;
+    if (typeof label === 'string' && /delete playlist|edit playlist|rename playlist/i.test(label) && record.endpoint) {
+      found = true;
+      return;
+    }
+    for (const value of Object.values(record)) walk(value, depth + 1);
+  };
+  walk(header, 0);
+  return found;
 }
 
 export function mapPlaylistTracks(items: readonly unknown[]): Track[] {
