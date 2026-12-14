@@ -27,7 +27,6 @@ import { useExtensionUpdate } from '@/extension/useExtensionUpdate';
 import { useSpotifySignedIn } from '@/extension/useSpotifyAuth';
 import { usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
-import { AccountButton } from './AccountButton';
 import {
   getLastNonSettingsHref,
   getLastSearchHref,
