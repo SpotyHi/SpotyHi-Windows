@@ -20,6 +20,7 @@ import { revealDownload, saveDownload } from './downloads';
 import { configFlush, configGet, configSet } from './configStore';
 import { playbackFlush, playbackGet, playbackSaveNow, playbackSet } from './playbackStore';
 import { browserWindows, closeBrowserWindow, openBrowserWindow, openExternally, opensInApp } from './windows';
+import { serveUpdates } from './updates';
 
 
 /**
@@ -323,6 +324,7 @@ app.whenReady().then(async () => {
   installHeaderRules();
   serveBridge();
   await serveDesktopSettings();
+  serveUpdates(() => mainWindow, settingsNow().autoCheckUpdates);
 
   // The app's own folder in the user's Music directory, and its JSON config.
   ipcMain.handle('spotyhi-app:get-root', (event) => (fromPage(event) ? ensureAppFolders() : null));

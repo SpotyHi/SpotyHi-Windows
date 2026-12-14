@@ -7,6 +7,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  release:
+    types: [published]
 
 concurrency:
   group: desktop-${{ github.workflow }}-${{ github.ref }}
@@ -19,6 +21,9 @@ jobs:
   build:
     name: Windows
     runs-on: windows-latest
+    permissions:
+      # Attaching the installer to a release.
+      contents: write
     defaults:
       run:
         working-directory: web
@@ -39,6 +44,13 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      - name: Version from the release tag
+        if: github.event_name == 'release'
+        working-directory: web/desktop
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: npm pkg set version="${TAG#v}"
+
       - name: Build the site and the app
         run: pnpm --filter @spotyhi/desktop build:app
         env:
@@ -56,3 +68,12 @@ jobs:
           name: Spooty-Windows
           path: web/desktop/release/*.exe
           if-no-files-found: error
+
+      - name: Attach the installer to the release
+        if: github.event_name == 'release'
+        working-directory: web/desktop/release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          gh release upload "${{ github.event.release.tag_name }}" --repo "$GITHUB_REPOSITORY" --clobber *.exe

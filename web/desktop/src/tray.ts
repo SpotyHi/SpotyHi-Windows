@@ -11,9 +11,10 @@ import { configSet } from './configStore';
 
 export interface DesktopSettings {
   closeToTray: boolean;
+  autoCheckUpdates: boolean;
 }
 
-const DEFAULTS: DesktopSettings = { closeToTray: true };
+const DEFAULTS: DesktopSettings = { closeToTray: true, autoCheckUpdates: true };
 
 let store: FileStorage | null = null;
 function settingsStore(): FileStorage {
@@ -93,7 +94,7 @@ export async function setUpTray(
   current = await desktopSettings();
   syncTray(getWindow, create);
   return async (change) => {
-    current = { ...current, ...(typeof change.closeToTray === 'boolean' && { closeToTray: change.closeToTray }) };
+    current = { ...current, ...(typeof change.closeToTray === 'boolean' && { closeToTray: change.closeToTray }), ...(typeof change.autoCheckUpdates === 'boolean' && { autoCheckUpdates: change.autoCheckUpdates }) };
     await settingsStore().set({ settings: current });
     configSet({ desktop: current });
     syncTray(getWindow, create);

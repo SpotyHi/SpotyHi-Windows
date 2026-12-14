@@ -11,6 +11,26 @@ import { queryClient } from '@/lib/queryClient';
 export interface DesktopSettings {
   /** Closing the window keeps Spooty running in the system tray (the menu bar on macOS). */
   closeToTray: boolean;
+  /** Check GitHub releases for a new version when the app starts. */
+  autoCheckUpdates: boolean;
+}
+
+/** A newer release found on GitHub. */
+export interface AvailableUpdate {
+  version: string;
+  currentVersion: string;
+  notes: string | null;
+}
+
+export interface DesktopUpdates {
+  /** The running version. */
+  version(): Promise<string>;
+  /** The newer release, or null when up to date. */
+  check(): Promise<AvailableUpdate | null>;
+  /** Downloads and runs the installer (the app quits). */
+  install(): Promise<boolean>;
+  /** Fires when the startup check finds a release. */
+  onAvailable?(callback: (update: AvailableUpdate) => void): () => void;
 }
 
 export interface SavedPlayback {
@@ -72,6 +92,7 @@ interface DesktopApi {
   };
   windowControls?: WindowControls;
   window?: DesktopWindow;
+  updates?: DesktopUpdates;
 }
 
 export const desktop: DesktopApi | null =

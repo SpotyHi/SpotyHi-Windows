@@ -58,6 +58,16 @@ contextBridge.exposeInMainWorld('spotyhiDesktop', {
       return () => ipcRenderer.removeListener('spotyhi-playback:thumbar-action', handler);
     },
   },
+  updates: {
+    version: () => ipcRenderer.invoke('spotyhi-updates:version'),
+    check: () => ipcRenderer.invoke('spotyhi-updates:check'),
+    install: () => ipcRenderer.invoke('spotyhi-updates:install'),
+    onAvailable: (callback: (update: unknown) => void) => {
+      const handler = (_event: unknown, update: unknown) => callback(update);
+      ipcRenderer.on('spotyhi-updates:available', handler);
+      return () => ipcRenderer.removeListener('spotyhi-updates:available', handler);
+    },
+  },
   windowControls: {
     minimize: () => ipcRenderer.send('window:minimize'),
     maximize: () => ipcRenderer.send('window:maximize'),
