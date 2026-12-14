@@ -1014,7 +1014,7 @@ export function FullScreenPlayer() {
           // Up Next in the right-hand column: the side panel's list, laid out as a column.
           <section
             data-fs-column
-            className={`flex min-h-0 flex-col self-stretch transition-opacity duration-300 [contain:layout_style] [mask-image:linear-gradient(180deg,#000_calc(100%-80px),transparent)]${fullScreenPhase === 'open' ? ' animate-column-in' : ''}${playing && idle ? ' pointer-events-none opacity-0' : ''}`}
+            className={`flex min-h-0 flex-col self-stretch transition-opacity duration-300 [contain:layout_style] [mask-image:linear-gradient(180deg,#000_calc(100%-80px),transparent)]${fullScreenPhase === 'open' ? ' animate-column-in' : ''}${playing && idle ? ' [&_*::-webkit-scrollbar]:hidden [&_*]:[scrollbar-width:none]' : ''}`}
             aria-label="Up Next"
           >
             <UpNext />
