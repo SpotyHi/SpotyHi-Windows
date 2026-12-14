@@ -87,12 +87,12 @@
   --systemSecondary-onDark: #ffffffa3;
   --systemTertiary-onDark: #ffffff66;
 
-  --keyColor: #d60017;
-  --keyColor-rgb: 214, 0, 23;
-  --keyColor-rollover: #a20000;
-  --keyColor-pressed: #bb0000;
-  --keyColorBG: #d60017;
-  --selectionColor: #d60017;
+  --keyColor: #34c759;
+  --keyColor-rgb: 52, 199, 89;
+  --keyColor-rollover: #2fb350;
+  --keyColor-pressed: #28a745;
+  --keyColorBG: #34c759;
+  --selectionColor: #34c759;
   --keyColor-focus-color: rgba(var(--keyColor-rgb), 0.6);
 
   --systemRed: #ff3b30;
@@ -171,12 +171,12 @@
     --systemQuaternary: #ffffff1a;
     --systemQuinary: #ffffff0d;
 
-    --keyColor: #fa586a;
-    --keyColor-rgb: 250, 88, 106;
-    --keyColor-rollover: #ff5f7a;
-    --keyColor-pressed: #ff4661;
-    --keyColorBG: #fa233b;
-    --selectionColor: #c11b2e;
+    --keyColor: #34c759;
+    --keyColor-rgb: 52, 199, 89;
+    --keyColor-rollover: #40d466;
+    --keyColor-pressed: #2ba84a;
+    --keyColorBG: #34c759;
+    --selectionColor: #34c759;
 
     --systemRed: #ff453a;
     --systemGreen: #32d74b;
