@@ -118,7 +118,9 @@ export default function DesktopSettingsPage() {
                   )}
                 </div>
               </div>
-              {status && <div className={settingsUi.footer}>{status}</div>}
+              {status && (
+                <div className="px-4 pb-4 type-callout text-secondary">{status}</div>
+              )}
             </section>
           </>
         )}
