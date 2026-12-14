@@ -1,10 +1,70 @@
-//! The IPC the page's `window.bitchordDesktop` (bridge-shim.js) calls: the
+//! The IPC the page's `window.spotyhiDesktop` (bridge-shim.js) calls: the
 //! same channels preload.ts exposed in the Electron build.
 
 use serde_json::{json, Map, Value};
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
+use tauri_plugin_updater::UpdaterExt;
 
 use crate::state::AppState;
+
+/// What the Settings page shows about a found update.
+#[derive(Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateInfo {
+    pub version: String,
+    pub current_version: String,
+    pub body: Option<String>,
+}
+
+fn info_of(update: &tauri_plugin_updater::Update) -> UpdateInfo {
+    UpdateInfo {
+        version: update.version.clone(),
+        current_version: update.current_version.clone(),
+        body: update.body.clone(),
+    }
+}
+
+#[tauri::command]
+pub fn app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
+}
+
+/// Asks GitHub Releases (the endpoint in tauri.conf.json) for a newer version.
+#[tauri::command]
+pub async fn update_check(app: AppHandle) -> Result<Option<UpdateInfo>, String> {
+    let updater = app.updater().map_err(|error| error.to_string())?;
+    let update = updater.check().await.map_err(|error| error.to_string())?;
+    Ok(update.as_ref().map(info_of))
+}
+
+/// Downloads the newer release's installer, verifies its signature and runs it.
+#[tauri::command]
+pub async fn update_install(app: AppHandle) -> Result<(), String> {
+    let updater = app.updater().map_err(|error| error.to_string())?;
+    let Some(update) = updater.check().await.map_err(|error| error.to_string())? else {
+        return Ok(());
+    };
+    update
+        .download_and_install(|_chunk, _total| {}, || {})
+        .await
+        .map_err(|error| error.to_string())
+}
+
+/// The installer has run: start the new version.
+#[tauri::command]
+pub fn update_restart(app: AppHandle) {
+    app.restart();
+}
+
+/// On launch, when "Automatically check for updates" is on: tell the page if
+/// a newer release exists.
+pub async fn check_on_startup(app: AppHandle) {
+    if let Ok(updater) = app.updater() {
+        if let Ok(Some(update)) = updater.check().await {
+            let _ = app.emit("spotyhi-updates:available", info_of(&update));
+        }
+    }
+}
 
 #[tauri::command]
 pub fn get_root(app: AppHandle) -> Option<String> {
@@ -78,14 +138,15 @@ pub fn storage_clear(state: State<'_, AppState>) {
 
 #[tauri::command]
 pub fn settings_get(state: State<'_, AppState>) -> Value {
-    json!({ "closeToTray": state.settings().close_to_tray })
+    let settings = state.settings();
+    json!({ "closeToTray": settings.close_to_tray, "autoCheckUpdates": settings.auto_check_updates })
 }
 
 #[tauri::command]
 pub fn settings_set(app: AppHandle, state: State<'_, AppState>, change: Value) -> Value {
     let current = state.update_settings(&change);
     crate::tray::set_visible(&app, current.close_to_tray);
-    json!({ "closeToTray": current.close_to_tray })
+    json!({ "closeToTray": current.close_to_tray, "autoCheckUpdates": current.auto_check_updates })
 }
 
 #[tauri::command]

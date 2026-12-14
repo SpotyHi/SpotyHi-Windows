@@ -4,7 +4,7 @@ use tauri::AppHandle;
 
 use crate::paths::ensure_app_folders;
 
-/// Downloads land in the app's own folder (Music/BitChord/downloads). The page
+/// Downloads land in the app's own folder (Music/SpotyHi/downloads). The page
 /// sends a name and the bytes; the name is cleaned here, never trusted as a
 /// path, and only files inside that folder can be revealed.
 const MAX_BYTES: usize = 1024 * 1024 * 1024;

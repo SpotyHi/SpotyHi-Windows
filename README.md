@@ -35,7 +35,7 @@ Studio C++ build tools (the MSVC linker).
 ```bash
 corepack pnpm --dir web install
 # the site into web/desktop/renderer/
-corepack pnpm --filter @bitchord/desktop build:app
+corepack pnpm --filter @spotyhi/desktop build:app
 # the Rust app and the .exe/.msi installers
 cd web/desktop
 pnpm exec tauri build
@@ -57,6 +57,6 @@ The Electron build is still available until parity:
 
 ## Credit and license
 
-SpotyHi is built on [BitChord](https://github.com/kushagrasinghx/BitChord)
-by Kushagra Singh and contributors. Licensed under GPL-3.0 (see
-[`LICENSE`](LICENSE)); not affiliated with YouTube or Google.
+SpotyHi is derived from an open-source YouTube Music client by Kushagra Singh
+and contributors, licensed under GPL-3.0 (see [`LICENSE`](LICENSE)); not
+affiliated with YouTube or Google.

@@ -197,7 +197,7 @@ mod taskbar {
             if notification == THBN_CLICKED {
                 if let Some(index) = IDS.iter().position(|x| *x == id) {
                     if let Some(app) = APP.get() {
-                        let _ = app.emit("bitchord-playback:thumbar-action", ACTIONS[index]);
+                        let _ = app.emit("spotyhi-playback:thumbar-action", ACTIONS[index]);
                     }
                 }
             }

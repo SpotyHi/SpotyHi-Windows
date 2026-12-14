@@ -156,11 +156,11 @@ describe('thumbar', () => {
     // Click all 5 buttons -> emits IPC actions to renderer.
     for (const button of lastButtons) button.click();
     expect(sent).toEqual([
-      ['bitchord-playback:thumbar-action', 'toggleShuffle'],
-      ['bitchord-playback:thumbar-action', 'previous'],
-      ['bitchord-playback:thumbar-action', 'togglePlay'],
-      ['bitchord-playback:thumbar-action', 'next'],
-      ['bitchord-playback:thumbar-action', 'cycleRepeat'],
+      ['spotyhi-playback:thumbar-action', 'toggleShuffle'],
+      ['spotyhi-playback:thumbar-action', 'previous'],
+      ['spotyhi-playback:thumbar-action', 'togglePlay'],
+      ['spotyhi-playback:thumbar-action', 'next'],
+      ['spotyhi-playback:thumbar-action', 'cycleRepeat'],
     ]);
 
     // Re-attaches buttons on restore.

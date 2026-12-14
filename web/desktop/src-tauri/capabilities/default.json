@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "Default capability for the SpotyHi window and its sign-in windows.",
   "windows": ["main", "browser-*"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "updater:default", "process:default"]
 }

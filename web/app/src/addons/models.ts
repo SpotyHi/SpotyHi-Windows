@@ -58,8 +58,8 @@ export interface AddonManifest {
   settings: AddonSetting[];
   /** `allowDownloads`; the desktop app has no downloads, but it is kept with the source. */
   downloadsAllowed: boolean;
-  /** `bitchordAuth`: every request has to carry addon auth's token and proof. */
-  requiresBitChordAuth: boolean;
+  /** `spotyhiAuth`: every request has to carry addon auth's token and proof. */
+  requiresSpotyHiAuth: boolean;
 }
 
 export const QUALITY_KEY = 'quality';
@@ -83,7 +83,7 @@ export function parseManifest(raw: unknown): AddonManifest {
     resources: strList(o.resources),
     settings,
     downloadsAllowed: asFlag(o.allowDownloads) ?? true,
-    requiresBitChordAuth: asFlag(o.bitchordAuth) ?? false,
+    requiresSpotyHiAuth: asFlag(o.spotyhiAuth) ?? false,
   };
 }
 

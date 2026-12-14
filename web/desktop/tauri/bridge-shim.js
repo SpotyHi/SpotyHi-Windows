@@ -1,6 +1,6 @@
 // The page's half of the Tauri shell, injected before the site loads.
 //
-// It defines window.bitchordDesktop with the same shape preload.ts exposed
+// It defines window.spotyhiDesktop with the same shape preload.ts exposed
 // under Electron (so web/app's desktop code is unchanged), now over Tauri's
 // IPC, and relays the page <-> extension bridge messages.
 //
@@ -42,7 +42,7 @@
     };
   };
 
-  window.bitchordDesktop = {
+  window.spotyhiDesktop = {
     platform,
     settings: {
       get: () => invoke('settings_get'),
@@ -70,7 +70,7 @@
       saveNow: (value) => invoke('playback_save_now', { value }),
       updateThumbar: (value) => invoke('thumbar_update', { value }),
       onThumbarAction: (callback) =>
-        listen('bitchord-playback:thumbar-action', (event) => callback(event.payload)),
+        listen('spotyhi-playback:thumbar-action', (event) => callback(event.payload)),
     },
     windowControls: {
       minimize: () => invoke('window_minimize'),
@@ -81,7 +81,15 @@
       state: () => invoke('window_state'),
       setFullScreen: (on) => invoke('window_set_fullscreen', { on }),
       onStateChange: (callback) =>
-        listen('bitchord-desktop:window-state', (event) => callback(event.payload)),
+        listen('spotyhi-desktop:window-state', (event) => callback(event.payload)),
+    },
+    updates: {
+      version: () => invoke('app_version'),
+      check: () => invoke('update_check'),
+      install: () => invoke('update_install'),
+      restart: () => invoke('update_restart'),
+      onAvailable: (callback) =>
+        listen('spotyhi-updates:available', (event) => callback(event.payload)),
     },
   };
 
@@ -98,7 +106,7 @@
 
   // The bridge relay: the page's window messages to the worker (and back),
   // the same transport preload.ts provided over Electron IPC.
-  const CHANNEL = 'bitchord-bridge';
+  const CHANNEL = 'spotyhi-bridge';
   const respond = (response) => {
     if (response) window.postMessage(response, location.origin);
   };

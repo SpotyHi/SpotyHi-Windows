@@ -1,4 +1,4 @@
-# BitChord Desktop
+# SpotyHi Desktop
 
 The web player (`web/app`) as an app for Windows, macOS and Linux, built with Electron. It needs no browser extension: the main process does the extension's work itself.
 
@@ -6,13 +6,13 @@ The web player (`web/app`) as an app for Windows, macOS and Linux, built with El
 
 | Piece | What it does |
 |---|---|
-| `app://bitchord/` | The site's build (`renderer/`, copied from `web/app/dist`), served from the app's own files. Every path that isn't a file gets `index.html`. |
-| `src/preload.ts` | The bridge's relay, the same one the Firefox extension's content script provides. Page window messages go to the main process over IPC, and the answers come back the same way. The site's code is unchanged, and it detects the app as it detects the extension. It also sets `window.bitchordDesktop`, which `config.desktop` reads to hide the extension's pages and prompts. |
+| `app://spotyhi/` | The site's build (`renderer/`, copied from `web/app/dist`), served from the app's own files. Every path that isn't a file gets `index.html`. |
+| `src/preload.ts` | The bridge's relay, the same one the Firefox extension's content script provides. Page window messages go to the main process over IPC, and the answers come back the same way. The site's code is unchanged, and it detects the app as it detects the extension. It also sets `window.spotyhiDesktop`, which `config.desktop` reads to hide the extension's pages and prompts. |
 | `src/browserShim.ts` | The `browser` global that `web/extension/lib` is written against, backed by Electron: the app's cookies, a JSON file for `storage.local`, and windows for `tabs`/`scripting`. Permissions are always granted. The extension's request handling (`lib/dispatch.ts`) runs here unchanged. |
 | `src/dnr.ts` | The extension's `declarativeNetRequest` header rules (`lib/rules.ts`), applied with `session.webRequest`. |
 | `src/windows.ts` | The built-in browser. Google, Spotify and Discord sign-ins open in app windows that share the app's session, so the cookies they set are the ones the bridge uses. A window closes once its sign-in finishes. Other links open in the system browser. |
 
-| `src/addons.ts` | Addons (desktop only). The page's `addon.*` bridge calls: addon requests made here (no CORS, no cookies), the addon list kept encrypted with the OS keychain (`safeStorage`, since an addon URL can hold a private token), and addon auth. Addon audio is fetched through `bitchord-media://host/path`, which this file serves by fetching `https://host/path` without an `Origin`: Tidal's CDN answers 403 to any request carrying one. |
+| `src/addons.ts` | Addons (desktop only). The page's `addon.*` bridge calls: addon requests made here (no CORS, no cookies), the addon list kept encrypted with the OS keychain (`safeStorage`, since an addon URL can hold a private token), and addon auth. Addon audio is fetched through `spotyhi-media://host/path`, which this file serves by fetching `https://host/path` without an `Origin`: Tidal's CDN answers 403 to any request carrying one. |
 
 ### Addons
 
@@ -23,7 +23,7 @@ The page side is `web/app/src/addons/`, ported from the Android app (`AddonClien
 
 The song's menu has Upgrade Quality and Revert to Original (a revert is remembered). A substitute that breaks goes back to YouTube for the rest of the launch. Settings → Addons adds, tests, orders and switches addons; Search has an Addons scope for playing an addon's rows directly.
 
-**Addon auth.** The phone proves it's the genuine app with hardware key attestation; a computer can't. The desktop checks in at the auth service's `POST /v1/attest-desktop` (bitchordAddonAuth) on its own, the first time an addon asks for auth: a fresh P-256 key and the service's challenge signed with it. The service admits any desktop, so the token proves nothing about the app; its `sl` claim is `desktop`, and an addon that wants the phone only refuses those. The token is bound to that key, and every request to an addon that asks for auth carries it and a fresh proof, exactly as on the phone, so addon verifiers need no change. The service's address comes from `BITCHORD_ADDON_AUTH_URL` at build time (`web/app/.env.local`; in CI the repository secret of that name), so it isn't in the source; set at run time, the same variable points the app at a staging service.
+**Addon auth.** The phone proves it's the genuine app with hardware key attestation; a computer can't. The desktop checks in at the auth service's `POST /v1/attest-desktop` (spotyhiAddonAuth) on its own, the first time an addon asks for auth: a fresh P-256 key and the service's challenge signed with it. The service admits any desktop, so the token proves nothing about the app; its `sl` claim is `desktop`, and an addon that wants the phone only refuses those. The token is bound to that key, and every request to an addon that asks for auth carries it and a fresh proof, exactly as on the phone, so addon verifiers need no change. The service's address comes from `SPOTYHI_ADDON_AUTH_URL` at build time (`web/app/.env.local`; in CI the repository secret of that name), so it isn't in the source; set at run time, the same variable points the app at a staging service.
 
 Listen Together: the party server accepts native clients, which send no `Origin`. The app removes `Origin` from requests to the party API, as the Android app does.
 
@@ -58,5 +58,5 @@ The icon is `build/icon.png`, rendered from `web/app/public/favicon.svg` by `cor
 None of the builds is code-signed yet.
 
 - **Windows**: SmartScreen warns on first run. Choose *More info*, then *Run anyway*.
-- **macOS**: Gatekeeper blocks the first launch. Right-click the app, choose *Open*, or run `xattr -cr /Applications/BitChord.app`. A Developer ID and notarization would remove this.
+- **macOS**: Gatekeeper blocks the first launch. Right-click the app, choose *Open*, or run `xattr -cr /Applications/SpotyHi.app`. A Developer ID and notarization would remove this.
 - **Linux**: on distributions that restrict unprivileged user namespaces (Ubuntu 24.04 and later), the AppImage may refuse to start. In that case, use the .deb, or start the AppImage with `--no-sandbox`.

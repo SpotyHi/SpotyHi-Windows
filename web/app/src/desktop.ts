@@ -9,8 +9,30 @@ import { queryClient } from '@/lib/queryClient';
  * with the extension; this is just the app's window behaviour.
  */
 export interface DesktopSettings {
-  /** Closing the window keeps BitChord running in the system tray (the menu bar on macOS). */
+  /** Closing the window keeps SpotyHi running in the system tray (the menu bar on macOS). */
   closeToTray: boolean;
+  /** Check GitHub releases for a new version when the app starts. */
+  autoCheckUpdates: boolean;
+}
+
+/** A newer release found on GitHub. */
+export interface AvailableUpdate {
+  version: string;
+  currentVersion: string;
+  body: string | null;
+}
+
+export interface DesktopUpdates {
+  /** The running version. */
+  version(): Promise<string>;
+  /** The newer release, or null when up to date. */
+  check(): Promise<AvailableUpdate | null>;
+  /** Downloads, verifies and runs the installer. */
+  install(): Promise<void>;
+  /** Restarts into the installed version. */
+  restart(): void;
+  /** Fires when the startup check finds a release. */
+  onAvailable?(callback: (update: AvailableUpdate) => void): () => void;
 }
 
 export interface SavedPlayback {
@@ -54,7 +76,7 @@ interface DesktopApi {
     root(): Promise<string>;
   };
   downloads?: {
-    /** Saves into Music/BitChord/downloads; the full path, or null when refused. */
+    /** Saves into Music/SpotyHi/downloads; the full path, or null when refused. */
     save(name: string, extension: string, bytes: Uint8Array): Promise<string | null>;
     /** Shows a saved file in the file manager (the folder, given null). */
     reveal(path: string | null): Promise<boolean>;
@@ -72,10 +94,11 @@ interface DesktopApi {
   };
   windowControls?: WindowControls;
   window?: DesktopWindow;
+  updates?: DesktopUpdates;
 }
 
 export const desktop: DesktopApi | null =
-  typeof window !== 'undefined' ? ((window as { bitchordDesktop?: DesktopApi }).bitchordDesktop ?? null) : null;
+  typeof window !== 'undefined' ? ((window as { spotyhiDesktop?: DesktopApi }).spotyhiDesktop ?? null) : null;
 
 const settingsKey = ['desktop', 'settings'] as const;
 

@@ -17,7 +17,7 @@ pub fn app_root(app: &AppHandle) -> PathBuf {
         .path()
         .audio_dir()
         .unwrap_or_else(|_| PathBuf::from("."));
-    music.join(if is_dev() { "BitChord-Dev" } else { "BitChord" })
+    music.join(if is_dev() { "SpotyHi-Dev" } else { "SpotyHi" })
 }
 
 /// Creates the app folder and its subfolders. Returns the root path.

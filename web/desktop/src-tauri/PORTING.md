@@ -11,7 +11,7 @@ extension.
 | Electron (TypeScript) | Rust |
 |---|---|
 | `main.ts` - app setup, IPC handlers, window behaviour | `src/lib.rs`, `src/commands.rs` |
-| `appPaths.ts` - Music/BitChord folders | `src/paths.rs` |
+| `appPaths.ts` - Music/SpotyHi folders | `src/paths.rs` |
 | `storage.ts` - `browser.storage.local` file store | `src/store.rs` (`FileStorage`) |
 | `configStore.ts` - config/settings.json | `src/playback.rs` (`ConfigStore`) |
 | `playbackStore.ts` - config/playback.json | `src/playback.rs` (`PlaybackStore`, same validation) |
@@ -20,7 +20,7 @@ extension.
 | `tray.ts` - tray icon, close-to-tray settings | `src/tray.rs`, `src/state.rs` |
 | `memory.ts` - trim the working set while hidden | `src/memory.rs` |
 | `thumbar.ts` - taskbar hover controls | `src/thumbar/` (glyph math always built; Win32 glue behind the `win32-thumbar` feature) |
-| `preload.ts` - `window.bitchordDesktop`, bridge relay | `tauri/bridge-shim.js` (injected initialization script) |
+| `preload.ts` - `window.spotyhiDesktop`, bridge relay | `tauri/bridge-shim.js` (injected initialization script) |
 | `dnr.ts` - header rule engine over `webRequest` | **not ported** (Tauri has no equivalent hook) |
 | `addons.ts` / `browserShim.ts` - extension shims | **not ported** |
 
@@ -49,5 +49,5 @@ cargo check
 cargo check --features win32-thumbar   # the Win32 taskbar code
 ```
 
-The frontend side needs `pnpm install` and `pnpm --filter @bitchord/desktop build:app`
+The frontend side needs `pnpm install` and `pnpm --filter @spotyhi/desktop build:app`
 to put the site into `web/desktop/renderer/`, which `tauri.conf.json` serves.

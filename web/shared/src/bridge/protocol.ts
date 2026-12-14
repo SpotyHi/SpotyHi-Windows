@@ -10,10 +10,10 @@
 export const BRIDGE_PROTOCOL = 1;
 
 /** Tags every window message so the relay ignores everything else on the page. */
-export const BRIDGE_CHANNEL = 'bitchord-bridge';
+export const BRIDGE_CHANNEL = 'spotyhi-bridge';
 
 /** The long-lived port the extension pushes `BridgeEvent`s on. */
-export const EVENTS_PORT = 'bitchord-events';
+export const EVENTS_PORT = 'spotyhi-events';
 
 /** What the installed extension can do; `ping` reports it. */
 export type Capability = 'yt' | 'yt.auth' | 'yt.stats' | 'addon' | 'lyrics' | 'spotify' | 'discord';
@@ -68,7 +68,7 @@ export interface YtAccount {
 export interface YtAuthState {
   /** The browser holds a YouTube session (a SAPISID cookie). */
   browserSignedIn: boolean;
-  /** The user lets BitChord use it; "Disconnect" turns this off without signing out of Google. */
+  /** The user lets SpotyHi use it; "Disconnect" turns this off without signing out of Google. */
   connected: boolean;
   /** True when signed-in requests will be made: signed in, connected, and a channel chosen. */
   signedIn: boolean;
@@ -79,7 +79,7 @@ export interface YtAuthState {
   problem: string | null;
 }
 
-/** The browser's open.spotify.com session, as BitChord may use it (prompt §7.1). Names only, never tokens. */
+/** The browser's open.spotify.com session, as SpotyHi may use it (prompt §7.1). Names only, never tokens. */
 export interface SpotifyAuthState {
   /** The browser holds a Spotify session (an `sp_dc` cookie). */
   browserSignedIn: boolean;
@@ -138,7 +138,7 @@ export interface DiscordPresenceOptions {
   status: 'online' | 'idle' | 'dnd' | 'invisible';
   /** Lead with the song title rather than the artist in member lists. */
   useDetails: boolean;
-  /** Replaces "BitChord" after "Listening to"; empty keeps it. */
+  /** Replaces "SpotyHi" after "Listening to"; empty keeps it. */
   activityName: string;
   button1Text: string;
   button1Visible: boolean;
@@ -158,7 +158,7 @@ export interface DiscordNowPlaying {
   playbackRate: number;
 }
 
-/** An addon request (desktop only). `auth` sends BitChord's token and proof (addon auth). */
+/** An addon request (desktop only). `auth` sends SpotyHi's token and proof (addon auth). */
 export interface AddonFetchParams extends HttpRequest {
   auth?: boolean;
 }
@@ -215,8 +215,8 @@ export interface BridgeMethods {
   'yt.setConnected': { params: { connected: boolean }; result: YtAuthState };
   /**
    * An addon request, made by the desktop app's main process: no CORS, no
-   * cookies, and BitChord's auth headers when `auth` is set or the addon asks
-   * with `401 WWW-Authenticate: BitChord`. Refused `unauthenticated` when this
+   * cookies, and SpotyHi's auth headers when `auth` is set or the addon asks
+   * with `401 WWW-Authenticate: SpotyHi`. Refused `unauthenticated` when this
    * computer can't be verified, `network` when verification is briefly down.
    */
   'addon.fetch': { params: AddonFetchParams; result: AddonFetchResult };

@@ -58,27 +58,31 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build the site into renderer/
-        run: pnpm --filter @bitchord/desktop build:app
+        run: pnpm --filter @spotyhi/desktop build:app
         env:
           VITE_PARTY_SERVER_URL: ${{ secrets.VITE_PARTY_SERVER_URL || vars.VITE_PARTY_SERVER_URL || 'https://party.example.com' }}
-          BITCHORD_ADDON_AUTH_URL: ${{ secrets.BITCHORD_ADDON_AUTH_URL }}
+          SPOTYHI_ADDON_AUTH_URL: ${{ secrets.SPOTYHI_ADDON_AUTH_URL }}
 
       # Compiles the Rust crate and runs its unit tests (the thumbar glyphs).
       - name: Test the Rust code
         run: cargo test --manifest-path desktop/src-tauri/Cargo.toml
 
-      # The installers carry the release's version, not the one in the config.
+      # The installers carry the release's version, not the one in the config,
+      # and the updater artifacts need a signing key.
       - name: Version from the release tag
         if: github.event_name == 'release'
         env:
           TAG: ${{ github.event.release.tag_name }}
-        run: printf '{"version":"%s"}\n' "${TAG#v}" > desktop/tauri.override.json
+        run: printf '{"version":"%s","bundle":{"createUpdaterArtifacts":true}}\n' "${TAG#v}" > desktop/tauri.override.json
 
       - name: Build the Tauri app and the installers
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           args=()
           if [ -f desktop/tauri.override.json ]; then args+=(--config tauri.override.json); fi
-          pnpm --filter @bitchord/desktop exec tauri build "${args[@]}"
+          pnpm --filter @spotyhi/desktop exec tauri build "${args[@]}"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -96,7 +100,30 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           shopt -s nullglob
-          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber nsis/*.exe msi/*.msi
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber nsis/*.exe msi/*.msi nsis/*.sig
+
+      # The updater reads this file from the latest release: the version, and
+      # the signed installer's URL and signature.
+      - name: Publish latest.json for the updater
+        if: github.event_name == 'release'
+        working-directory: web/desktop/src-tauri/target/release/bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${TAG#v}"
+          nsis=$(ls nsis/*.exe | head -n1)
+          signature=$(cat "${nsis}.sig")
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/$(basename "$nsis")"
+          jq -n \
+            --arg version "$version" \
+            --arg notes "SpotyHi for Windows ${version}" \
+            --arg pub_date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg signature "$signature" \
+            --arg url "$url" \
+            '{version: $version, notes: $notes, pub_date: $pub_date,
+              platforms: {"windows-x86_64": {signature: $signature, url: $url}}}' > latest.json
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber latest.json
 
   # Every release rewrites the "Latest release" block at the top of README.md,
   # so the download links there always point at the newest installers.

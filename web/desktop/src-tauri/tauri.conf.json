@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "SpotyHi",
   "version": "1.10.0",
-  "identifier": "in.bitchord.desktop",
+  "identifier": "in.spotyhi.desktop",
   "build": {
     "devUrl": "http://localhost:5173",
     "frontendDist": "../renderer"
@@ -11,6 +11,14 @@
     "windows": [],
     "security": {
       "csp": null
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/SpotyHi/SpotyHi-Windows/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhGNzU2OTY0NkE0NUZCNjIKUldSaSswVnFaR2wxajdKbXhuSUJmQ0J6VjVsQks1cjEvT2YvdzBpblVGbXUreU9aaW1jOUVSVlgK"
     }
   },
   "bundle": {

@@ -168,7 +168,7 @@ importers:
 
   app:
     dependencies:
-      '@bitchord/shared':
+      '@spotyhi/shared':
         specifier: workspace:*
         version: link:../shared
       '@tanstack/react-query':
@@ -259,12 +259,12 @@ importers:
 
   desktop:
     devDependencies:
-      '@bitchord/shared':
-        specifier: workspace:*
-        version: link:../shared
       '@resvg/resvg-js':
         specifier: ^2.6.2
         version: 2.6.2
+      '@spotyhi/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@tauri-apps/cli':
         specifier: ^2
         version: 2.13.1
@@ -289,7 +289,7 @@ importers:
 
   extension:
     dependencies:
-      '@bitchord/shared':
+      '@spotyhi/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:

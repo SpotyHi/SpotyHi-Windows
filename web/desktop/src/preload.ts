@@ -5,7 +5,7 @@ import {
   isBridgeRequest,
   type BridgeEvent,
   type BridgeEventMessage,
-} from '@bitchord/shared/bridge';
+} from '@spotyhi/shared/bridge';
 
 /**
  * The desktop app's half of the bridge's relay transport, the one the
@@ -22,40 +22,40 @@ import {
  * ask for the extension, and gives its Settings page the app's own settings
  * (web/app/src/desktop.ts).
  */
-contextBridge.exposeInMainWorld('bitchordDesktop', {
+contextBridge.exposeInMainWorld('spotyhiDesktop', {
   platform: process.platform,
   settings: {
-    get: () => ipcRenderer.invoke('bitchord-desktop:settings'),
-    set: (change: unknown) => ipcRenderer.invoke('bitchord-desktop:set-settings', change),
+    get: () => ipcRenderer.invoke('spotyhi-desktop:settings'),
+    set: (change: unknown) => ipcRenderer.invoke('spotyhi-desktop:set-settings', change),
   },
   paths: {
-    root: () => ipcRenderer.invoke('bitchord-app:get-root'),
+    root: () => ipcRenderer.invoke('spotyhi-app:get-root'),
   },
   downloads: {
     save: (name: string, extension: string, bytes: Uint8Array) =>
-      ipcRenderer.invoke('bitchord-downloads:save', name, extension, bytes),
-    reveal: (path: string | null) => ipcRenderer.invoke('bitchord-downloads:reveal', path),
+      ipcRenderer.invoke('spotyhi-downloads:save', name, extension, bytes),
+    reveal: (path: string | null) => ipcRenderer.invoke('spotyhi-downloads:reveal', path),
   },
   config: {
-    get: () => ipcRenderer.invoke('bitchord-config:get'),
-    set: (patch: unknown) => ipcRenderer.invoke('bitchord-config:set', patch),
+    get: () => ipcRenderer.invoke('spotyhi-config:get'),
+    set: (patch: unknown) => ipcRenderer.invoke('spotyhi-config:set', patch),
   },
   playback: {
-    get: () => ipcRenderer.invoke('bitchord-playback:get'),
-    set: (state: unknown) => ipcRenderer.invoke('bitchord-playback:set', state),
-    saveNow: (state: unknown) => ipcRenderer.send('bitchord-playback:save-now', state),
+    get: () => ipcRenderer.invoke('spotyhi-playback:get'),
+    set: (state: unknown) => ipcRenderer.invoke('spotyhi-playback:set', state),
+    saveNow: (state: unknown) => ipcRenderer.send('spotyhi-playback:save-now', state),
     updateThumbar: (state: {
       hasTrack: boolean;
       playing: boolean;
       hasNext: boolean;
       shuffle: boolean;
       repeat: 'off' | 'all' | 'one';
-    }) => ipcRenderer.send('bitchord-playback:thumbar', state),
+    }) => ipcRenderer.send('spotyhi-playback:thumbar', state),
     onThumbarAction: (callback: (action: 'toggleShuffle' | 'previous' | 'togglePlay' | 'next' | 'cycleRepeat') => void) => {
       const handler = (_event: unknown, action: 'toggleShuffle' | 'previous' | 'togglePlay' | 'next' | 'cycleRepeat') =>
         callback(action);
-      ipcRenderer.on('bitchord-playback:thumbar-action', handler);
-      return () => ipcRenderer.removeListener('bitchord-playback:thumbar-action', handler);
+      ipcRenderer.on('spotyhi-playback:thumbar-action', handler);
+      return () => ipcRenderer.removeListener('spotyhi-playback:thumbar-action', handler);
     },
   },
   windowControls: {
@@ -64,12 +64,12 @@ contextBridge.exposeInMainWorld('bitchordDesktop', {
     close: () => ipcRenderer.send('window:close'),
   },
   window: {
-    state: () => ipcRenderer.invoke('bitchord-window:state'),
-    setFullScreen: (on: boolean) => ipcRenderer.invoke('bitchord-window:set-fullscreen', on),
+    state: () => ipcRenderer.invoke('spotyhi-window:state'),
+    setFullScreen: (on: boolean) => ipcRenderer.invoke('spotyhi-window:set-fullscreen', on),
     onStateChange: (callback: (state: { maximized: boolean; fullscreen: boolean }) => void) => {
       const handler = (_event: unknown, value: { maximized: boolean; fullscreen: boolean }) => callback(value);
-      ipcRenderer.on('bitchord-desktop:window-state', handler);
-      return () => ipcRenderer.removeListener('bitchord-desktop:window-state', handler);
+      ipcRenderer.on('spotyhi-desktop:window-state', handler);
+      return () => ipcRenderer.removeListener('spotyhi-desktop:window-state', handler);
     },
   },
 });
@@ -79,14 +79,14 @@ window.addEventListener('message', (event: MessageEvent) => {
   if (!isBridgeRequest(event.data)) return;
   const request = event.data;
   ipcRenderer
-    .invoke('bitchord-bridge:call', request)
+    .invoke('spotyhi-bridge:call', request)
     .then((response: unknown) => {
       if (response) window.postMessage(response, location.origin);
     })
     .catch((error: unknown) => window.postMessage(errorResponse(request.id, 'internal', String(error)), location.origin));
 });
 
-ipcRenderer.on('bitchord-bridge:event', (_event, payload: BridgeEvent) => {
+ipcRenderer.on('spotyhi-bridge:event', (_event, payload: BridgeEvent) => {
   const message: BridgeEventMessage = { channel: BRIDGE_CHANNEL, direction: 'event', payload };
   window.postMessage(message, location.origin);
 });

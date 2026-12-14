@@ -1,7 +1,7 @@
 name: Windows Desktop
 
 # SpotyHi for Windows: the web player in Electron, packaged as an NSIS
-# installer (.exe). Derived from BitChord's desktop workflow, reduced to the
+# installer (.exe). Derived from SpotyHi's desktop workflow, reduced to the
 # Windows runner and the --win target.
 #
 # - Pushes to main and pull requests that touch web/: build and keep the
@@ -57,16 +57,16 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # A release ships Listen Together and addon auth, so it needs the real
-      # addresses: VITE_PARTY_SERVER_URL and BITCHORD_ADDON_AUTH_URL.
+      # addresses: VITE_PARTY_SERVER_URL and SPOTYHI_ADDON_AUTH_URL.
       - name: Check the release settings
         if: github.event_name == 'release'
         env:
           PARTY: ${{ secrets.VITE_PARTY_SERVER_URL || vars.VITE_PARTY_SERVER_URL }}
-          AUTH: ${{ secrets.BITCHORD_ADDON_AUTH_URL }}
+          AUTH: ${{ secrets.SPOTYHI_ADDON_AUTH_URL }}
         run: |
           missing=0
           if [ -z "$PARTY" ]; then echo "::error::Set the repository secret VITE_PARTY_SERVER_URL before releasing."; missing=1; fi
-          if [ -z "$AUTH" ]; then echo "::error::Set the repository secret BITCHORD_ADDON_AUTH_URL before releasing."; missing=1; fi
+          if [ -z "$AUTH" ]; then echo "::error::Set the repository secret SPOTYHI_ADDON_AUTH_URL before releasing."; missing=1; fi
           exit $missing
 
       - name: Version from the release tag
@@ -85,13 +85,13 @@ jobs:
           echo "Desktop version $version"
 
       - name: Typecheck
-        run: pnpm --filter @bitchord/desktop typecheck
+        run: pnpm --filter @spotyhi/desktop typecheck
 
       - name: Build the site and the app
-        run: pnpm --filter @bitchord/desktop build:app
+        run: pnpm --filter @spotyhi/desktop build:app
         env:
           VITE_PARTY_SERVER_URL: ${{ secrets.VITE_PARTY_SERVER_URL || vars.VITE_PARTY_SERVER_URL || 'https://party.example.com' }}
-          BITCHORD_ADDON_AUTH_URL: ${{ secrets.BITCHORD_ADDON_AUTH_URL }}
+          SPOTYHI_ADDON_AUTH_URL: ${{ secrets.SPOTYHI_ADDON_AUTH_URL }}
 
       # Unsigned for now: no code-signing certificate is configured.
       - name: Package

@@ -59,7 +59,7 @@ fn create_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         // The page draws its own title bar (windowControls in preload.ts).
         .decorations(false)
         .visible(false)
-        // window.bitchordDesktop, and the bridge relay, exactly as preload.ts
+        // window.spotyhiDesktop, and the bridge relay, exactly as preload.ts
         // defined them - now over Tauri IPC instead of Electron IPC.
         .initialization_script(include_str!("../../tauri/bridge-shim.js"))
         // Sign-ins open in the app's own browser; every other link in the
@@ -84,6 +84,8 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_main_window(app);
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .setup(|app| {
             let handle = app.handle().clone();
             let state = state::AppState::load(&handle);
@@ -94,6 +96,10 @@ pub fn run() {
             thumbar::attach(&handle);
             if let Some(window) = handle.get_webview_window("main") {
                 memory::release_memory_while_hidden(window);
+            }
+            if settings.auto_check_updates {
+                let app = handle.clone();
+                tauri::async_runtime::spawn(async move { commands::check_on_startup(app).await });
             }
             Ok(())
         })
@@ -114,7 +120,7 @@ pub fn run() {
                     let app = window.app_handle();
                     if let Some(main) = app.get_webview_window("main") {
                         let _ = app.emit(
-                            "bitchord-desktop:window-state",
+                            "spotyhi-desktop:window-state",
                             json!({
                                 "maximized": main.is_maximized().unwrap_or(false),
                                 "fullscreen": main.is_fullscreen().unwrap_or(false),
@@ -160,6 +166,10 @@ pub fn run() {
             commands::close_browser_window,
             commands::open_external,
             commands::open_link,
+            commands::app_version,
+            commands::update_check,
+            commands::update_install,
+            commands::update_restart,
         ])
         .run(tauri::generate_context!())
         .expect("error while running SpotyHi");
