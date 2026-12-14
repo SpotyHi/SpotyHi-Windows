@@ -52,6 +52,8 @@ fn open_link(app: &AppHandle, url: &str) {
 
 fn create_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let nav_handle = app.clone();
+    let shim = include_str!("../../tauri/bridge-shim.js")
+        .replace("__SPOTYHI_VERSION__", env!("CARGO_PKG_VERSION"));
     WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("SpotyHi")
         .inner_size(1280.0, 820.0)
@@ -61,7 +63,7 @@ fn create_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .visible(false)
         // window.spotyhiDesktop, and the bridge relay, exactly as preload.ts
         // defined them - now over Tauri IPC instead of Electron IPC.
-        .initialization_script(include_str!("../../tauri/bridge-shim.js"))
+        .initialization_script(&shim)
         // Sign-ins open in the app's own browser; every other link in the
         // system's (main.ts's setWindowOpenHandler / will-navigate).
         .on_navigation(move |url| {

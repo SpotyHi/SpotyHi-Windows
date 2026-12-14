@@ -115,6 +115,25 @@
   const pending = [];
 
   const handle = (request) => {
+    // The desktop shell is the extension host: answer detection itself, even
+    // before (or without) the worker bundle, so the site never asks to
+    // install an extension here.
+    if (request.method === 'ping') {
+      respond({
+        channel: CHANNEL,
+        protocol: request.protocol,
+        direction: 'to-page',
+        id: request.id,
+        ok: true,
+        result: {
+          version: '__SPOTYHI_VERSION__',
+          protocol: request.protocol,
+          browser: 'chromium',
+          capabilities: ['yt', 'yt.auth', 'yt.stats', 'addon', 'lyrics', 'spotify', 'discord'],
+        },
+      });
+      return;
+    }
     Promise.resolve(worker(request))
       .then(respond)
       .catch((error) => {
@@ -155,8 +174,9 @@
   });
 
   // Loads the bundled worker (built from tauri/bridge-worker.ts beside the
-  // site). It installs itself through __SPOTYHI_SET_BRIDGE__.
-  fetch(new URL('bridge-worker.js', location.href).toString())
+  // site). It installs itself through __SPOTYHI_SET_BRIDGE__. The URL is from
+  // the origin's root: the page may be on a deep route.
+  fetch(new URL('/bridge-worker.js', location.origin).toString())
     .then((response) => (response.ok ? response.text() : ''))
     .then((code) => {
       if (code) (0, eval)(code);
