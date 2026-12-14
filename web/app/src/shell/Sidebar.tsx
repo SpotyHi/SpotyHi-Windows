@@ -133,7 +133,7 @@ function LibraryNav({ onNavigate }: { onNavigate: () => void }) {
   const playing = usePlayer((s) => s.status === 'playing' || s.status === 'buffering');
   return (
     <>
-      <h2 className={sectionHeader}>Playlists</h2>
+      <div className="mx-3 my-2 h-px bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.16),transparent)]" />
       <ul className={list}>
         <li>
           <SectionNavLink to="/library/playlists" className={item} onNavigate={onNavigate}>
