@@ -892,7 +892,7 @@ export function FullScreenPlayer() {
                   video && !artHidden ? ' aspect-video overflow-hidden bg-black' : ' aspect-square'
                 }${playing ? '' : ' scale-92'}`}
               >
-                {nowPlaying.artworkUrl && (
+                {nowPlaying.artworkUrl && (!video || artHidden) && (
                   <>
                     {blurReady && !isClosing && !video && (
                       <img
