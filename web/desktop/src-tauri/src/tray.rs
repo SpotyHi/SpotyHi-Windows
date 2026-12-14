@@ -36,8 +36,8 @@ pub fn setup(app: &AppHandle, close_to_tray: bool) -> tauri::Result<()> {
             }
         });
 
-    if let Some(icon) = app.default_window_icon() {
-        builder = builder.icon(icon.clone());
+    if let Ok(icon) = tauri::image::Image::from_bytes(include_bytes!("../icons/icon.png")) {
+        builder = builder.icon(icon);
     }
     let tray = builder.build(app)?;
     tray.set_visible(close_to_tray)?;
