@@ -135,10 +135,8 @@ fn glyph_sample(glyph: Glyph, px: f64, py: f64) -> f64 {
             .min(sd_rounded_box(px, py, 20.6, 16.0, 2.5, 8.6, 1.1)),
         Glyph::Previous => sd_rounded_box(px, py, 8.8, 16.0, 1.4, 7.6, 0.7)
             .min(sd_triangle(px, py, 23.2, 8.4, 12.2, 16.0, 23.2, 23.6) - 0.7),
-        Glyph::Next => {
-            sd_triangle(px, py, 8.8, 8.4, 19.8, 16.0, 8.8, 23.6)
-                - 0.7.min(sd_rounded_box(px, py, 23.2, 16.0, 1.4, 7.6, 0.7))
-        }
+        Glyph::Next => (sd_triangle(px, py, 8.8, 8.4, 19.8, 16.0, 8.8, 23.6) - 0.7)
+            .min(sd_rounded_box(px, py, 23.2, 16.0, 1.4, 7.6, 0.7)),
         Glyph::ShuffleOff => sd_shuffle_shape(px, py),
         Glyph::ShuffleOn => sd_shuffle_shape(px, py).min(sd_circle(px, py, 16.0, 25.0, 1.4)),
         Glyph::RepeatOff => sd_repeat_loop(px, py),

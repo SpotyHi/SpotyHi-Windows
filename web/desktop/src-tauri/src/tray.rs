@@ -2,7 +2,7 @@ use std::sync::atomic::Ordering;
 
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 
 /// Closing the window can keep SpotyHi running in the system tray, still
 /// playing; the tray icon brings it back or quits. On by default; the site's

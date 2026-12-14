@@ -61,7 +61,7 @@ fn create_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .visible(false)
         // window.bitchordDesktop, and the bridge relay, exactly as preload.ts
         // defined them - now over Tauri IPC instead of Electron IPC.
-        .initialization_script(include_str!("../tauri/bridge-shim.js"))
+        .initialization_script(include_str!("../../tauri/bridge-shim.js"))
         // Sign-ins open in the app's own browser; every other link in the
         // system's (main.ts's setWindowOpenHandler / will-navigate).
         .on_navigation(move |url| {
@@ -76,7 +76,7 @@ fn create_main_window(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .on_page_load(|window, _payload| {
             let _ = window.show();
         })
-        .build(app)
+        .build()
 }
 
 pub fn run() {

@@ -122,7 +122,7 @@ pub fn open(app: &AppHandle, windows: &BrowserWindows, url: &str) -> Option<u32>
         });
     }
 
-    let window = builder.build(app).ok()?;
+    let window = builder.build().ok()?;
     windows.map.lock().unwrap().insert(id, window.clone());
 
     // A sign-in window the user closes themselves leaves the map too.
