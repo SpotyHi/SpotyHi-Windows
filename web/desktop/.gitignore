@@ -3,3 +3,6 @@ renderer/
 release/
 # The repo ignores build/ (Gradle); here it holds the app icon.
 !build/
+
+src-tauri/target/
+src-tauri/gen/

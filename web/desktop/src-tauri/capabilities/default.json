@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capability for the SpotyHi window and its sign-in windows.",
+  "windows": ["main", "browser-*"],
+  "permissions": ["core:default"]
+}
