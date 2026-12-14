@@ -266,12 +266,9 @@ export function Sidebar() {
               )}
             </SectionNavLink>
           )}
-          {!config.desktop && <AccountButton />}
           <div className="flex items-center justify-between gap-2">
             {config.desktop ? (
-              <div className="min-w-0 flex-1">
-                <AccountButton />
-              </div>
+              <div className="min-w-0 flex-1" />
             ) : (
               <a className="inline-flex items-center gap-1 ps-1 type-callout text-primary hover:underline" href={config.androidAppUrl} target="_blank" rel="noreferrer">
                 <span>Get the Android app</span>
