@@ -18,7 +18,10 @@ main process kept until the Tauri build reaches parity (see
 ## Download
 
 <!-- latest-release:start -->
-The latest installers are on the [releases page](https://github.com/SpotyHi/SpotyHi-Windows/releases).
+**Latest Windows release:** [SpotyHi for Windows v1.10.0](https://github.com/SpotyHi/SpotyHi-Windows/releases/tag/v1.10.0) (2026-12-14)
+
+- [`SpotyHi_1.10.0_x64-setup.exe`](https://github.com/SpotyHi/SpotyHi-Windows/releases/download/v1.10.0/SpotyHi_1.10.0_x64-setup.exe) - NSIS installer
+- [`SpotyHi_1.10.0_x64_en-US.msi`](https://github.com/SpotyHi/SpotyHi-Windows/releases/download/v1.10.0/SpotyHi_1.10.0_x64_en-US.msi) - MSI installer
 <!-- latest-release:end -->
 
 This block is rewritten by CI on every release, so the links above always point
