@@ -1,6 +1,6 @@
 [package]
 name = "spotyhi-desktop"
-version = "1.10.0"
+version = "0.0.1"
 description = "SpotyHi for Windows, macOS and Linux - the Tauri shell"
 authors = ["SpotyHi contributors"]
 edition = "2021"
