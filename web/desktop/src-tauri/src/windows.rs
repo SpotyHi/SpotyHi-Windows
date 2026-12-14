@@ -11,7 +11,7 @@ use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBui
 #[derive(Default)]
 pub struct BrowserWindows {
     next_id: AtomicU32,
-    map: Mutex<HashMap<u32, WebviewWindow>>,
+    pub map: Mutex<HashMap<u32, WebviewWindow>>,
 }
 
 /// Hosts a sign-in opens inside the app; every other link goes to the system
