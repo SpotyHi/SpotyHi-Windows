@@ -105,10 +105,33 @@
   };
 
   // The bridge relay: the page's window messages to the worker (and back),
-  // the same transport preload.ts provided over Electron IPC.
+  // the same transport preload.ts provided over Electron IPC. Requests that
+  // arrive before the worker bundle has loaded are queued.
   const CHANNEL = 'spotyhi-bridge';
   const respond = (response) => {
     if (response) window.postMessage(response, location.origin);
+  };
+  let worker = null;
+  const pending = [];
+
+  const handle = (request) => {
+    Promise.resolve(worker(request))
+      .then(respond)
+      .catch((error) => {
+        respond({
+          channel: CHANNEL,
+          protocol: request.protocol,
+          direction: 'to-page',
+          id: request.id,
+          ok: false,
+          error: { code: 'internal', message: String(error) },
+        });
+      });
+  };
+
+  window.__SPOTYHI_SET_BRIDGE__ = (fn) => {
+    worker = fn;
+    while (pending.length) handle(pending.shift());
   };
 
   window.addEventListener('message', (event) => {
@@ -124,34 +147,21 @@
     ) {
       return;
     }
-    const worker = window.__SPOTYHI_BRIDGE__;
-    if (typeof worker !== 'function') {
-      respond({
-        channel: CHANNEL,
-        protocol: request.protocol,
-        direction: 'to-page',
-        id: request.id,
-        ok: false,
-        error: {
-          code: 'unsupported',
-          message: 'The extension bridge is not running in this build.',
-        },
-      });
+    if (!worker) {
+      pending.push(request);
       return;
     }
-    Promise.resolve(worker(request))
-      .then(respond)
-      .catch((error) => {
-        respond({
-          channel: CHANNEL,
-          protocol: request.protocol,
-          direction: 'to-page',
-          id: request.id,
-          ok: false,
-          error: { code: 'internal', message: String(error) },
-        });
-      });
+    handle(request);
   });
+
+  // Loads the bundled worker (built from tauri/bridge-worker.ts beside the
+  // site). It installs itself through __SPOTYHI_SET_BRIDGE__.
+  fetch(new URL('bridge-worker.js', location.href).toString())
+    .then((response) => (response.ok ? response.text() : ''))
+    .then((code) => {
+      if (code) (0, eval)(code);
+    })
+    .catch(() => {});
 
   /** Pushes a bridge event to the page, as the Electron main process did. */
   window.__SPOTYHI_EMIT_BRIDGE_EVENT__ = (payload) => {

@@ -231,3 +231,192 @@ pub fn open_link(app: AppHandle, url: String) {
         crate::windows::open_externally(&url);
     }
 }
+
+// ---- The bridge worker's browser APIs -------------------------------------
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CookieJson {
+    pub name: String,
+    pub value: String,
+    pub domain: String,
+    pub host_only: bool,
+    pub path: String,
+    pub secure: bool,
+    pub http_only: bool,
+    pub same_site: String,
+    pub session: bool,
+    pub expiration_date: Option<f64>,
+    pub store_id: String,
+}
+
+/// `browser.cookies.getAll`: the app session's cookies for a URL, which is
+/// what the sign-in windows and the player share.
+#[tauri::command]
+pub fn cookies_get_all(app: AppHandle, url: String, name: Option<String>) -> Vec<CookieJson> {
+    let Some(window) = app.get_webview_window("main") else {
+        return Vec::new();
+    };
+    let Ok(parsed) = tauri::Url::parse(&url) else {
+        return Vec::new();
+    };
+    let Ok(cookies) = window.cookies_for_url(parsed) else {
+        return Vec::new();
+    };
+    cookies
+        .iter()
+        .filter(|cookie| {
+            name.as_deref()
+                .map_or(true, |wanted| cookie.name() == wanted)
+        })
+        .map(|cookie| {
+            let same_site = match cookie.same_site() {
+                Some(cookie::SameSite::None) => "no_restriction",
+                Some(cookie::SameSite::Lax) => "lax",
+                Some(cookie::SameSite::Strict) => "strict",
+                None => "unspecified",
+            };
+            let expiration = cookie
+                .expires_datetime()
+                .map(|date| date.unix_timestamp() as f64);
+            CookieJson {
+                name: cookie.name().to_string(),
+                value: cookie.value().to_string(),
+                domain: cookie.domain().unwrap_or_default().to_string(),
+                host_only: false,
+                path: cookie.path().unwrap_or("/").to_string(),
+                secure: cookie.secure().unwrap_or(false),
+                http_only: cookie.http_only().unwrap_or(false),
+                same_site: same_site.to_string(),
+                session: expiration.is_none(),
+                expiration_date: expiration,
+                store_id: "0".to_string(),
+            }
+        })
+        .collect()
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FetchResponse {
+    pub status: u16,
+    pub status_text: String,
+    pub headers: std::collections::HashMap<String, String>,
+    pub body: String,
+    /// True when the body is base64 (it wasn't UTF-8, e.g. an image).
+    pub body_base64: bool,
+    pub url: String,
+}
+
+/// The bridge worker's `fetch`, made from Rust so no CORS applies and the
+/// app session's cookies go along - the Electron build used the session's
+/// network stack for the same reason.
+#[tauri::command]
+pub async fn http_fetch(
+    app: AppHandle,
+    url: String,
+    method: String,
+    headers: std::collections::HashMap<String, String>,
+    body: Option<String>,
+) -> Result<FetchResponse, String> {
+    use base64::Engine as _;
+
+    let client = reqwest::Client::builder()
+        .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36")
+        .build()
+        .map_err(|error| error.to_string())?;
+    let method =
+        reqwest::Method::from_bytes(method.as_bytes()).map_err(|error| error.to_string())?;
+    let mut request = client.request(method, &url);
+
+    if let (Some(window), Ok(parsed)) = (app.get_webview_window("main"), tauri::Url::parse(&url)) {
+        if let Ok(cookies) = window.cookies_for_url(parsed) {
+            let header = cookies
+                .iter()
+                .map(|cookie| format!("{}={}", cookie.name(), cookie.value()))
+                .collect::<Vec<_>>()
+                .join("; ");
+            if !header.is_empty() {
+                request = request.header(reqwest::header::COOKIE, header);
+            }
+        }
+    }
+    for (name, value) in headers {
+        request = request.header(name, value);
+    }
+    if let Some(body) = body {
+        request = request.body(body);
+    }
+
+    let response = request.send().await.map_err(|error| error.to_string())?;
+    let status = response.status();
+    let final_url = response.url().to_string();
+    let mut out_headers = std::collections::HashMap::new();
+    for (name, value) in response.headers() {
+        out_headers.insert(
+            name.to_string(),
+            value.to_str().unwrap_or_default().to_string(),
+        );
+    }
+    let bytes = response.bytes().await.map_err(|error| error.to_string())?;
+    let (body, body_base64) = match String::from_utf8(bytes.to_vec()) {
+        Ok(text) => (text, false),
+        Err(error) => (
+            base64::engine::general_purpose::STANDARD.encode(error.as_bytes()),
+            true,
+        ),
+    };
+    Ok(FetchResponse {
+        status: status.as_u16(),
+        status_text: status.canonical_reason().unwrap_or_default().to_string(),
+        headers: out_headers,
+        body,
+        body_base64,
+        url: final_url,
+    })
+}
+
+/// `browser.scripting.executeScript` for a sign-in window: Discord's token
+/// lives in the page's localStorage, which only the window itself can read.
+/// The script's value comes back over IPC (`tabs_execute_result`).
+static EXEC_ID: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(1);
+
+#[tauri::command]
+pub async fn tabs_execute(
+    app: AppHandle,
+    tab_id: u32,
+    source: String,
+) -> Result<serde_json::Value, String> {
+    use std::sync::atomic::Ordering;
+    let id = EXEC_ID.fetch_add(1, Ordering::SeqCst);
+    let window = {
+        let state = app.state::<AppState>();
+        let map = state.browser_windows.map.lock().unwrap();
+        map.get(&tab_id).cloned()
+    };
+    let Some(window) = window else {
+        return Err(format!("No window {tab_id}"));
+    };
+    let wrapped = format!(
+        "Promise.resolve(({source})).then((result) => window.__TAURI_INTERNALS__.invoke('tabs_execute_result', {{ id: {id}, result: result === undefined ? null : result }})).catch(() => window.__TAURI_INTERNALS__.invoke('tabs_execute_result', {{ id: {id}, result: null }}))"
+    );
+    window.eval(&wrapped).map_err(|error| error.to_string())?;
+    for _ in 0..40 {
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        if let Some(value) = app
+            .state::<AppState>()
+            .execute_results
+            .lock()
+            .unwrap()
+            .remove(&id)
+        {
+            return Ok(value);
+        }
+    }
+    Ok(serde_json::Value::Null)
+}
+
+#[tauri::command]
+pub fn tabs_execute_result(state: State<'_, AppState>, id: u32, result: serde_json::Value) {
+    state.execute_results.lock().unwrap().insert(id, result);
+}

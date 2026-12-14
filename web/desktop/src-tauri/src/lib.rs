@@ -170,6 +170,10 @@ pub fn run() {
             commands::update_check,
             commands::update_install,
             commands::update_restart,
+            commands::cookies_get_all,
+            commands::http_fetch,
+            commands::tabs_execute,
+            commands::tabs_execute_result,
         ])
         .run(tauri::generate_context!())
         .expect("error while running SpotyHi");

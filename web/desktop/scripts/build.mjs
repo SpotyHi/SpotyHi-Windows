@@ -5,7 +5,7 @@
 //   node scripts/build.mjs              main + preload only
 //   node scripts/build.mjs --with-app   the site too (needs VITE_PARTY_SERVER_URL, as web/app's build does)
 
-import { cpSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
@@ -66,6 +66,18 @@ await build({
   platform: 'browser',
   target: 'chrome130',
   format: 'cjs',
+});
+
+// The Tauri bridge worker: the extension's lib code, run inside the webview
+// (tauri/bridge-worker.ts). bridge-shim.js loads it from the site root.
+mkdirSync(`${root}renderer`, { recursive: true });
+await build({
+  ...common,
+  entryPoints: [`${root}tauri/bridge-worker.ts`],
+  outfile: `${root}renderer/bridge-worker.js`,
+  platform: 'browser',
+  target: 'chrome130',
+  format: 'iife',
 });
 
 if (!existsSync(`${root}renderer/index.html`)) {

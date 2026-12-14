@@ -36,6 +36,8 @@ pub struct AppState {
     pub desktop: FileStorage,
     pub settings: Mutex<DesktopSettings>,
     pub browser_windows: BrowserWindows,
+    /// Results of `scripting.executeScript`, keyed by call id.
+    pub execute_results: Mutex<std::collections::HashMap<u32, Value>>,
 }
 
 impl AppState {
@@ -65,6 +67,7 @@ impl AppState {
             desktop,
             settings: Mutex::new(settings),
             browser_windows: BrowserWindows::default(),
+            execute_results: Mutex::new(std::collections::HashMap::new()),
         }
     }
 
