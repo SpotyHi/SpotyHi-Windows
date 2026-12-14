@@ -20,8 +20,6 @@ on:
       - 'web/**'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
-  release:
-    types: [published]
 
 concurrency:
   group: desktop-${{ github.workflow }}-${{ github.ref }}
