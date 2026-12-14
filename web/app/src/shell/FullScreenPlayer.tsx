@@ -752,7 +752,7 @@ export function FullScreenPlayer() {
   const videoLyricsOpen = video && showLyrics;
   const column = (!video && showLyrics) || showQueue;
   // A music video on its own (or with the overlay Lyrics drawer) fills the window.
-  const theater = video && !showQueue;
+  const theater = video && !showQueue && !artHidden;
   // ...and hides the controls and the pointer while it plays undisturbed.
   const hidden = theater && playing && idle ? ' pointer-events-none opacity-0' : '';
   const glassy = fullScreenTheme === 'glassy' && !theater;
@@ -827,8 +827,8 @@ export function FullScreenPlayer() {
       <button
         data-fs-corner
         className={`${corner} top-4 left-16`}
-        aria-label={artHidden ? 'Show the artwork' : 'Hide the artwork'}
-        title={artHidden ? 'Show the artwork' : 'Hide the artwork (audio only)'}
+        aria-label={artHidden ? 'Show the video' : 'Hide the video'}
+        title={artHidden ? 'Show the video' : 'Hide the video (audio only)'}
         onClick={() => setArtHidden((value) => !value)}
       >
         {artHidden ? <Eye size={18} /> : <EyeOff size={18} />}
@@ -884,12 +884,12 @@ export function FullScreenPlayer() {
           }
           aria-label="Player"
         >
-          <div ref={artSlotRef} className={`w-(--art)${column ? ' max-md:hidden' : ''}${theater ? ' hidden' : ''}${artHidden ? ' hidden' : ''}`}>
+          <div ref={artSlotRef} className={`w-(--art)${column ? ' max-md:hidden' : ''}${theater ? ' hidden' : ''}`}>
             <div ref={artFlyRef} className="origin-center">
               {/* Shrinks a touch while paused, as Apple's does. Beside a column, a music video plays here at 16:9. */}
               <div
                 className={`relative w-(--art) rounded-[10px] shadow-[0_8px_32px_#00000040] transition-[scale] duration-450 ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none${
-                  video ? ' aspect-video overflow-hidden bg-black' : ' aspect-square'
+                  video && !artHidden ? ' aspect-video overflow-hidden bg-black' : ' aspect-square'
                 }${playing ? '' : ' scale-92'}`}
               >
                 {nowPlaying.artworkUrl && (
@@ -934,7 +934,7 @@ export function FullScreenPlayer() {
                     playing={playing}
                   />
                 )}
-                {video && !theater && <VideoSurface className="absolute inset-0" />}
+                {video && !theater && !artHidden && <VideoSurface className="absolute inset-0" />}
               </div>
             </div>
           </div>
