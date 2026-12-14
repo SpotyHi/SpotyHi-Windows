@@ -91,6 +91,25 @@ function PlaylistChoices({ videoId, onDone, onBack }: { videoId: string; onDone:
       </MenuItem>
       <MenuSeparator />
       <MenuHeader>Add to Playlist</MenuHeader>
+      <MenuItem
+        onSelect={() => {
+          const title = window.prompt('New playlist name');
+          if (!title?.trim()) return;
+          void (async () => {
+            try {
+              const { createPlaylist } = await import('@/data/music/api');
+              await createPlaylist(title.trim(), [videoId]);
+              toast(`Created ${title.trim()}`);
+              await options.refetch();
+            } catch {
+              toast('Couldn’t create the playlist');
+            }
+          })();
+        }}
+      >
+        New playlist
+      </MenuItem>
+      <MenuSeparator />
       {options.isPending && (
         <MenuItem disabled onSelect={() => {}}>
           Loading…
