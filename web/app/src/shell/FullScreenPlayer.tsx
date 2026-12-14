@@ -354,6 +354,9 @@ export function FullScreenPlayer() {
   const [artHidden, setArtHidden] = useState(false);
   // With "Prefer Music Only" there is no video to show or hide.
   const preferMusicOnly = usePlayer((s) => s.preferMusicOnly);
+  // A new track has no known video surface yet while it loads: the artwork
+  // must not flash underneath it then.
+  const trackLoading = usePlayer((s) => s.status === 'loading');
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const volumeHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { maximized: windowMaximized, fullscreen: windowFullScreen, toggle: toggleWindowFullScreen } = useWindowFullScreen(
@@ -896,7 +899,7 @@ export function FullScreenPlayer() {
                   video && !artHidden ? ' aspect-video overflow-hidden bg-black' : ' aspect-square'
                 }${playing ? '' : ' scale-92'}`}
               >
-                {nowPlaying.artworkUrl && (!video || artHidden) && (
+                {nowPlaying.artworkUrl && (!video || artHidden) && (artHidden || !trackLoading) && (
                   <>
                     {blurReady && !isClosing && !video && (
                       <img
