@@ -4,7 +4,9 @@ import { addonStreamFor, streamForKey, type ResolvedAddonStream } from '@/addons
 import { isLossless } from '@/addons/format';
 import { useAddons } from '@/addons/store';
 import type { Track } from '@/data/music/types';
-import { desktop } from '@/desktop';
+import { desktop, type DownloadMeta } from '@/desktop';
+import { queryClient } from '@/lib/queryClient';
+import { DOWNLOADS_QUERY_KEY, isLocalKey } from '@/playback/localFile';
 import { fetchTrackAudio } from '@/playback/automix/fetchAudio';
 import { premiumRouteActive } from '@/playback/youtube/premium';
 import { trackLog } from '@/playback/trackLog';
@@ -126,12 +128,12 @@ async function addonCopy(track: Track, quality: DownloadQuality): Promise<Resolv
   return quality === 'lossless' && isLossless(stream.format) !== true ? null : stream;
 }
 
-async function save(name: string, ext: string, bytes: Uint8Array): Promise<void> {
+async function save(name: string, ext: string, bytes: Uint8Array): Promise<string | null> {
   if (desktop?.downloads) {
     const path = await desktop.downloads.save(name, ext, bytes);
     if (!path) throw new Error('the app refused the file');
     toast(`Downloaded “${name}”`, { label: 'Show', run: () => void desktop!.downloads!.reveal(path) }, 5000);
-    return;
+    return path;
   }
   const url = URL.createObjectURL(new Blob([bytes as BlobPart]));
   const link = document.createElement('a');
@@ -140,10 +142,15 @@ async function save(name: string, ext: string, bytes: Uint8Array): Promise<void>
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
   toast(`Downloaded “${name}”`);
+  return null;
 }
 
 export async function downloadTrack(track: Track): Promise<void> {
   const id = track.videoId;
+  if (isLocalKey(id)) {
+    toast('It’s already in your downloads');
+    return;
+  }
   if (id in useDownloads.getState().active) {
     toast('Already downloading');
     return;
@@ -173,8 +180,24 @@ export async function downloadTrack(track: Track): Promise<void> {
       });
       file = { bytes: new Uint8Array(audio.bytes), ext: extensionFor(audio.mime, null) };
     }
-    await save(name, file.ext, file.bytes);
+    const path = await save(name, file.ext, file.bytes);
     trackLog.i(`download: saved ${(file.bytes.byteLength / 1048576).toFixed(1)} MB .${file.ext}`, id);
+    // The details go beside the file: the Downloads page shows them, and the
+    // player uses them when the song is played from there.
+    if (path && desktop?.downloads?.saveMeta) {
+      const meta: DownloadMeta = {
+        videoId: id,
+        title: track.title,
+        artists,
+        album: track.album?.name ?? null,
+        artwork: track.thumbnail ?? null,
+        durationSec: track.durationSec,
+      };
+      await desktop.downloads.saveMeta(path, meta).catch((error: unknown) => {
+        trackLog.w(`download: no details saved (${String(error)})`, id);
+      });
+    }
+    void queryClient.invalidateQueries({ queryKey: DOWNLOADS_QUERY_KEY });
   } catch (error) {
     trackLog.e(`download failed: ${String(error)}`, id);
     toast('Couldn’t download this song');

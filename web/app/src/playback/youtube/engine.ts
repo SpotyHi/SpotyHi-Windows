@@ -27,6 +27,7 @@ import {
   worthSwapping,
 } from '@/addons/upgrade';
 import { getInnertube, getSignedInnertube } from './innertube';
+import { isLocalKey, localFileFor, releaseLocalFile } from '@/playback/localFile';
 import { premiumRouteActive } from './premium';
 import {
   CLIENT_ATTEMPTS,
@@ -248,6 +249,12 @@ export class YouTubeEngine {
     trackLog.i(`loading at ${startSec.toFixed(1)}s`, videoId);
     try {
       const player = await this.ensurePlayer();
+      // A song saved in Music/Spooty/downloads (Downloads page): the file
+      // itself plays. Checked before the addon rows - its key is in the same
+      // "src:" family - and with no YouTube copy to fall back to.
+      if (isLocalKey(videoId)) {
+        return await this.startLocalFile(player, videoId, meta, startSec, autoplay, generation);
+      }
       // An addon row the listener picked: its own stream, nothing else to fall back to.
       if (isAddonKey(videoId)) {
         const resolved = await timed('addon stream', videoId, () => streamForKey(videoId));
@@ -679,6 +686,72 @@ export class YouTubeEngine {
   }
 
   /**
+   * A song saved in Music/Spooty/downloads: the file itself, read off disk.
+   * No stream to look for and no YouTube copy to fall back to - if the file
+   * has gone, the track simply fails to play.
+   */
+  private async startLocalFile(
+    player: shaka.Player,
+    key: string,
+    meta: TrackMeta | null,
+    startSec: number,
+    autoplay: boolean,
+    generation: number,
+  ): Promise<LoadedTrack> {
+    await player.unload();
+    this.adapter?.dispose();
+    this.adapter = null;
+    this.current = null;
+    this.direct = null;
+    this.proxyMedia = false;
+    this.addonPlaying = null;
+    // The last file's URL goes only now: its load is over, so nothing streams from it.
+    releaseLocalFile();
+    const local = await localFileFor(key);
+    if (!local) throw new UnplayableError('That file is no longer in your downloads');
+
+    await timed('local file load', key, () => player.load(local.url, startSec, local.mime || undefined));
+    this.checkCurrent(generation);
+
+    const length = Number.isFinite(this.audio.duration) && this.audio.duration > 0 ? this.audio.duration : player.seekRange().end;
+
+    // A single file has one rendition; the rest of the pipeline doesn't care.
+    const variants = player.getVariantTracks();
+    const best = [...variants].sort((a, b) => (b.audioBandwidth ?? b.bandwidth) - (a.audioBandwidth ?? a.bandwidth))[0];
+    if (best && !best.active) player.selectVariantTrack(best, true);
+    const variant = best ?? variants.find((t) => t.active) ?? null;
+
+    if (autoplay) {
+      await this.audio.play().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'NotAllowedError') {
+          trackLog.w('autoplay was blocked by the browser; waiting for a tap', key);
+        } else throw error;
+      });
+    }
+    await this.firstAudio(generation);
+
+    return {
+      videoId: key,
+      title: meta?.title ?? '',
+      author: meta?.artist ?? '',
+      durationSec: meta?.durationSec ?? (length > 0 ? Math.round(length) : 0),
+      thumbnails: meta?.artworkUrl ? [{ url: meta.artworkUrl, width: 0, height: 0 }] : [],
+      client: 'Downloads',
+      addon: null,
+      format: `${local.codec} file`,
+      stream: {
+        codec: local.codec,
+        itag: null,
+        bitrateKbps: null,
+        sampleRateHz: variant?.audioSamplingRate ?? null,
+        channels: variant?.channelsCount ?? null,
+        mode: 'direct',
+      },
+      loudnessDb: null,
+    };
+  }
+
+  /**
    * The addon stream stopped mid-track (an expired URL, a CDN refusing): a
    * picked addon row asks its addon once more for a fresh URL; a YouTube
    * track carries on from YouTube where it stopped.
@@ -978,6 +1051,7 @@ export class YouTubeEngine {
     this.current = null;
     this.direct = null;
     this.addonPlaying = null;
+    releaseLocalFile();
     await this.player?.unload();
     this.adapter?.dispose();
     this.adapter = null;

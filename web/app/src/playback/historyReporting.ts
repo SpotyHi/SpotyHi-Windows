@@ -146,6 +146,8 @@ let session: Session | null = null;
 let opening: string | null = null;
 
 async function open(videoId: string): Promise<void> {
+  // A saved file or an addon's row: there is no YouTube play to register.
+  if (videoId.startsWith('src:')) return;
   for (let attempt = 1; attempt <= OPEN_ATTEMPTS; attempt++) {
     if (opening !== videoId) return;
     try {

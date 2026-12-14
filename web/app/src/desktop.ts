@@ -71,6 +71,18 @@ export interface DownloadedListing {
   /** File-modified time, in milliseconds. */
   mtime: number;
   path: string;
+  /** The song's own details, when the file was saved with them. */
+  meta: DownloadMeta | null;
+}
+
+/** What is known about a saved song, kept beside the file (the Downloads page's rows). */
+export interface DownloadMeta {
+  videoId: string;
+  title: string;
+  artists: string;
+  album: string | null;
+  artwork: string | null;
+  durationSec: number | null;
 }
 
 interface DesktopApi {
@@ -91,6 +103,10 @@ interface DesktopApi {
     list(): Promise<DownloadedListing[]>;
     /** Deletes one saved song; true when it went. */
     remove(path: string): Promise<boolean>;
+    /** Writes the song's details beside its file, so the Downloads page can show them. */
+    saveMeta(path: string, meta: DownloadMeta): Promise<boolean>;
+    /** The saved song's bytes, for playing it; null when it isn't there. */
+    read(path: string): Promise<Uint8Array | null>;
   };
   config?: {
     get(): Promise<Record<string, unknown>>;

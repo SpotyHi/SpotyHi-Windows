@@ -1,8 +1,10 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, FolderOpen, Trash2 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/components/PageHeader';
+import { formatSize, useDownloadsList } from '@/data/downloads';
 import { desktop, type DownloadedListing } from '@/desktop';
 import { setDownloadSettings, useDownloadSettings, type DownloadQuality } from '@/playback/download';
+import { DOWNLOADS_QUERY_KEY } from '@/playback/localFile';
 import { Select } from '@/components/Select';
 import { toast } from '@/state/toast';
 import { settingsUi } from './settingsStyles';
@@ -13,15 +15,6 @@ const QUALITIES = [
   { value: 'lossless', label: 'Lossless (addons)' },
 ];
 
-const downloadsKey = ['desktop', 'downloads'] as const;
-
-/** "12.4 MB" from a byte count. */
-function formatSize(bytes: number): string {
-  if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(1)} MB`;
-  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${bytes} B`;
-}
-
 /** The date a file was saved, as the settings rows word dates. */
 function formatWhen(mtime: number): string {
   return new Date(mtime).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -31,19 +24,14 @@ function formatWhen(mtime: number): string {
 export default function DownloadsSettingsPage() {
   const quality = useDownloadSettings((s) => s.quality);
   const queryClient = useQueryClient();
-  const list = useQuery({
-    queryKey: downloadsKey,
-    queryFn: (): Promise<DownloadedListing[]> => desktop?.downloads?.list() ?? Promise.resolve([]),
-    enabled: !!desktop?.downloads,
-    staleTime: 30_000,
-  });
+  const list = useDownloadsList();
   const files = list.data ?? [];
   const reveal = (path: string) => void desktop?.downloads?.reveal(path);
   const remove = (file: DownloadedListing) => {
     void desktop?.downloads?.remove(file.path).then((gone) => {
       if (gone) {
         toast(`Removed ${file.name}`);
-        void queryClient.invalidateQueries({ queryKey: downloadsKey });
+        void queryClient.invalidateQueries({ queryKey: DOWNLOADS_QUERY_KEY });
       } else {
         toast('Couldn’t remove that file');
       }
@@ -66,9 +54,9 @@ export default function DownloadsSettingsPage() {
               {files.map((file) => (
                 <div key={file.path} className={settingsUi.row}>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate type-title-3">{file.name}</span>
-                    <span className="type-callout text-secondary">
-                      {formatSize(file.size)} • {formatWhen(file.mtime)}
+                    <span className="truncate type-title-3">{file.meta?.title ?? file.name}</span>
+                    <span className="truncate type-callout text-secondary">
+                      {[file.meta?.artists, formatSize(file.size), formatWhen(file.mtime)].filter(Boolean).join(' • ')}
                     </span>
                   </span>
                   <span className="flex flex-none items-center gap-1.5">

@@ -1,5 +1,6 @@
 import type { YTMusic, YTNodes } from 'youtubei.js/web';
 import type { Candidate } from '@/playback/queue/builder';
+import { isLocalKey } from '@/playback/localKey';
 import { getInnertube, getMusicClient, getSignedInnertube } from '@/playback/youtube/innertube';
 import { isExactArtistMatch, normalizedArtistName } from '@/lib/artistCredits';
 import { best, queries, type MatchTarget } from '@/data/match/trackMatcher';
@@ -385,6 +386,9 @@ export interface Radio {
  * catalogue cuts. The seed's own row says which of the two it is.
  */
 export async function fetchRadio(videoId: string): Promise<Radio> {
+  // A saved file (the Downloads page) has no YouTube station behind it: an
+  // empty one stops AutoPlay from asking again rather than failing each refill.
+  if (isLocalKey(videoId)) return { candidates: [], seedIsVideo: false };
   const yt = await getMusicClient();
   const panel = await yt.music.getUpNext(videoId, true);
   const rows = panel.contents as unknown as Raw[];

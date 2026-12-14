@@ -592,6 +592,12 @@ function convertMusicOnly(at: number): Promise<void> {
     return Promise.resolve();
   }
   const videoId = entry.track.videoId;
+  // A saved file or an addon's row: there is no catalogue cut of it to find,
+  // so it settles now rather than asking YouTube and waiting out the timeout.
+  if (videoId.startsWith('src:')) {
+    musicOnlyAnswered.add(videoId);
+    return Promise.resolve();
+  }
   const running = musicOnlyPending.get(videoId);
   if (running) return running;
   const run = (async () => {

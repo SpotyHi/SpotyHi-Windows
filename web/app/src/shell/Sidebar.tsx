@@ -1,4 +1,4 @@
-import { ArrowUpRight, ListMusic, Settings } from 'lucide-react';
+import { ArrowUpRight, Download, ListMusic, Settings } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { MdOutlineExtension } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router';
@@ -248,6 +248,22 @@ export function Sidebar() {
         <div className="relative z-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-2.5 pb-1 [mask-image:linear-gradient(180deg,transparent_0%,#000_10px,#000_calc(100%-12px),transparent_100%)] [scrollbar-width:none]">
           <NavList items={PRIMARY} onNavigate={close} />
           {signedIn && <LibraryNav onNavigate={close} />}
+          {/* Saved songs, on this computer: the desktop app only (the page says so elsewhere). */}
+          {config.desktop && (
+            <>
+              <div className="mx-3 my-2 h-px bg-white/12" />
+              <ul className={list}>
+                <li>
+                  <SectionNavLink to="/downloads" className={item} onNavigate={close}>
+                    <span className={icon}>
+                      <Download size={19} strokeWidth={1.9} />
+                    </span>
+                    <span className={navLabel}>Downloads</span>
+                  </SectionNavLink>
+                </li>
+              </ul>
+            </>
+          )}
           {spotifySignedIn && <SpotifyNav onNavigate={close} />}
         </div>
         <div className="relative z-1 flex flex-col gap-2 px-3 pt-2.5 pb-4">
