@@ -4,33 +4,53 @@
 
 # SpotyHi for Windows
 
-**The SpotyHi desktop app for Windows, packaged as an NSIS installer (.exe)**
+**The SpotyHi desktop app for Windows - a Rust/Tauri shell around the SpotyHi web player, shipped as an NSIS installer (.exe) and an MSI**
 
 </div>
 
-This repository holds the Windows desktop build of SpotyHi. It is the
-Electron app in [`web/desktop`](web/desktop) wrapping the web player in
-[`web/app`](web/app), with the browser extension's work built in. The same
-`web/` workspace also builds the site and the extension.
+This repository holds the Windows desktop build of SpotyHi: the site in
+[`web/app`](web/app), the extension library in [`web/extension`](web/extension)
+and the desktop shell in [`web/desktop`](web/desktop) - the Rust/Tauri app in
+[`web/desktop/src-tauri`](web/desktop/src-tauri) alongside the original Electron
+main process kept until the Tauri build reaches parity (see
+[`PORTING.md`](web/desktop/src-tauri/PORTING.md)).
+
+## Download
+
+<!-- latest-release:start -->
+The latest installers are on the [releases page](https://github.com/SpotyHi/SpotyHi-Windows/releases).
+<!-- latest-release:end -->
+
+This block is rewritten by CI on every release, so the links above always point
+at the newest `.exe` and `.msi`.
 
 ## Build
 
-Requirements: Node 22+ and pnpm (through corepack).
+Requirements: Node 22+, pnpm (through corepack), Rust stable and the Visual
+Studio C++ build tools (the MSVC linker).
 
 ```bash
 corepack pnpm --dir web install
+# the site into web/desktop/renderer/
 corepack pnpm --filter @bitchord/desktop build:app
+# the Rust app and the .exe/.msi installers
 cd web/desktop
-pnpm exec electron-builder --win --publish never
+pnpm exec tauri build
 ```
 
-The installer lands in `web/desktop/release/`.
+The installers land in
+`web/desktop/src-tauri/target/release/bundle/{nsis,msi}/`.
+
+The Electron build is still available until parity:
+`pnpm exec electron-builder --win --publish never` (output in `web/desktop/release/`).
 
 ## CI
 
-[`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) builds the
-Windows installer on `windows-latest` on every push that touches `web/`, and
-attaches it to a GitHub release when one is published.
+- [`.github/workflows/tauri.yml`](.github/workflows/tauri.yml) - builds and tests
+  the Rust shell on `windows-latest`, uploads the `.exe` and `.msi`, attaches
+  them to a published release, and then rewrites the Download block above.
+- [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) - the
+  Electron build, kept until the Tauri build reaches parity.
 
 ## Credit and license
 
