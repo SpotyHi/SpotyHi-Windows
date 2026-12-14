@@ -1,4 +1,4 @@
-import { ArrowUpRight, ListMusic, Settings } from 'lucide-react';
+import { ArrowUpRight, Compass, ListMusic, Settings, Star } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { MdOutlineExtension } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router';
@@ -40,17 +40,21 @@ interface NavItem {
   Icon: (props: NavIconProps) => React.ReactNode;
 }
 
+const ExploreIcon = (props: NavIconProps) => <Compass {...props} />;
+
 const PRIMARY: NavItem[] = [
   { to: '/search', label: 'Search', Icon: SearchIcon },
   { to: '/home', label: 'Home', Icon: HomeIcon },
-  { to: '/new', label: 'New', Icon: NewIcon },
+  { to: '/new', label: 'Explore', Icon: ExploreIcon },
 ];
+
+const LikedIcon = (props: NavIconProps) => <Star {...props} />;
 
 const LIBRARY_ICONS: Record<Exclude<LibrarySection, 'playlists'>, NavItem['Icon']> = {
   recent: RecentlyAddedIcon,
   artists: ArtistsIcon,
   albums: AlbumsIcon,
-  songs: SongsIcon,
+  songs: LikedIcon,
   'made-for-you': MadeForYouIcon,
 };
 
@@ -133,11 +137,11 @@ function LibraryNav({ onNavigate }: { onNavigate: () => void }) {
   const playing = usePlayer((s) => s.status === 'playing' || s.status === 'buffering');
   return (
     <>
-      <div className="mx-3 my-2 h-px bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.16),transparent)]" />
+      <div className="mx-3 my-2 h-px bg-white/12" />
       <ul className={list}>
         <li>
           <SectionNavLink to="/library/playlists" className={item} onNavigate={onNavigate}>
-            <AllPlaylistsIcon size={24} className={icon} />
+            <SongsIcon size={24} className={icon} />
             <span className={navLabel}>{LIBRARY_SECTIONS.playlists.title}</span>
           </SectionNavLink>
         </li>
@@ -147,7 +151,7 @@ function LibraryNav({ onNavigate }: { onNavigate: () => void }) {
             <li key={playlist.id}>
               <SectionNavLink to={hrefFor(playlist) ?? '/library/playlists'} className={item} onNavigate={onNavigate}>
                 <span className={icon}>
-                  <ListMusic size={17} strokeWidth={1.8} />
+                  <SongsIcon size={17} />
                 </span>
                 <span className={navLabel}>{playlist.title}</span>
                 {isCurrent && (
