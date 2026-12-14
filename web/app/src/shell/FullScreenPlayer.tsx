@@ -1,4 +1,4 @@
-﻿import { ChevronDown, Maximize, Minimize } from 'lucide-react';
+﻿import { ChevronDown, Eye, EyeOff, Maximize, Minimize } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import {
@@ -350,6 +350,8 @@ export function FullScreenPlayer() {
   const [volumeOpen, setVolumeOpen] = useState(false);
   const [settled, setSettled] = useState(false);
   const [blurReady, setBlurReady] = useState(false);
+  // Audio-only: the video and the artwork off, the controls where they are.
+  const [artHidden, setArtHidden] = useState(false);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const volumeHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { maximized: windowMaximized, fullscreen: windowFullScreen, toggle: toggleWindowFullScreen } = useWindowFullScreen(
@@ -796,7 +798,7 @@ export function FullScreenPlayer() {
         paused={isClosing}
         variant={fullScreenTheme}
       />
-      {theater && (
+      {theater && !artHidden && (
         <div className="pointer-events-none absolute inset-0 animate-fade-in bg-black">
           <VideoSurface fit="contain" className="size-full" />
         </div>
@@ -820,6 +822,16 @@ export function FullScreenPlayer() {
 
       <button ref={close} data-fs-corner className={`${corner} top-4 left-5`} aria-label="Close" onClick={() => setFullScreen(false)}>
         <ChevronDown size={22} />
+      </button>
+      {/* Audio only: the video and the artwork off, the player controls stay. */}
+      <button
+        data-fs-corner
+        className={`${corner} top-4 left-16`}
+        aria-label={artHidden ? 'Show the artwork' : 'Hide the artwork'}
+        title={artHidden ? 'Show the artwork' : 'Hide the artwork (audio only)'}
+        onClick={() => setArtHidden((value) => !value)}
+      >
+        {artHidden ? <Eye size={18} /> : <EyeOff size={18} />}
       </button>
       {/* The music video's quality, just inside the full-screen button. */}
       {video && (
@@ -872,7 +884,7 @@ export function FullScreenPlayer() {
           }
           aria-label="Player"
         >
-          <div ref={artSlotRef} className={`w-(--art)${column ? ' max-md:hidden' : ''}${theater ? ' hidden' : ''}`}>
+          <div ref={artSlotRef} className={`w-(--art)${column ? ' max-md:hidden' : ''}${theater ? ' hidden' : ''}${artHidden ? ' hidden' : ''}`}>
             <div ref={artFlyRef} className="origin-center">
               {/* Shrinks a touch while paused, as Apple's does. Beside a column, a music video plays here at 16:9. */}
               <div
