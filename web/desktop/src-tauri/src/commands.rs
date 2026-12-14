@@ -14,7 +14,12 @@ pub fn get_root(app: AppHandle) -> Option<String> {
 }
 
 #[tauri::command]
-pub fn save_download(app: AppHandle, name: String, extension: String, bytes: Vec<u8>) -> Option<String> {
+pub fn save_download(
+    app: AppHandle,
+    name: String,
+    extension: String,
+    bytes: Vec<u8>,
+) -> Option<String> {
     crate::downloads::save(&app, &name, &extension, &bytes)
 }
 
@@ -86,8 +91,14 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, change: Value) -
 #[tauri::command]
 pub fn window_state(app: AppHandle) -> Value {
     let window = app.get_webview_window("main");
-    let maximized = window.as_ref().and_then(|w| w.is_maximized().ok()).unwrap_or(false);
-    let fullscreen = window.as_ref().and_then(|w| w.is_fullscreen().ok()).unwrap_or(false);
+    let maximized = window
+        .as_ref()
+        .and_then(|w| w.is_maximized().ok())
+        .unwrap_or(false);
+    let fullscreen = window
+        .as_ref()
+        .and_then(|w| w.is_fullscreen().ok())
+        .unwrap_or(false);
     json!({ "maximized": maximized, "fullscreen": fullscreen })
 }
 

@@ -97,9 +97,17 @@ fn repeat_glyph(repeat: Repeat) -> Glyph {
 
 fn button_glyphs(state: PlaybackState) -> [Glyph; 5] {
     [
-        if state.shuffle { Glyph::ShuffleOn } else { Glyph::ShuffleOff },
+        if state.shuffle {
+            Glyph::ShuffleOn
+        } else {
+            Glyph::ShuffleOff
+        },
         Glyph::Previous,
-        if state.playing { Glyph::Pause } else { Glyph::Play },
+        if state.playing {
+            Glyph::Pause
+        } else {
+            Glyph::Play
+        },
         Glyph::Next,
         repeat_glyph(state.repeat),
     ]
@@ -128,15 +136,15 @@ mod taskbar {
     use windows::core::PCWSTR;
     use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
     use windows::Win32::Graphics::Gdi::{
-        CreateBitmap, CreateDIBSection, DeleteObject, BI_RGB, BITMAPINFO, BITMAPINFOHEADER,
+        CreateBitmap, CreateDIBSection, DeleteObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB,
         DIB_RGB_COLORS, HBITMAP,
     };
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED,
     };
     use windows::Win32::UI::Shell::{
-        ITaskbarList3, TaskbarList, THBN_CLICKED, THUMBBUTTON, THUMBBUTTONFLAGS, THUMBBUTTONMASK,
-        THB_FLAGS, THB_ICON, THB_TOOLTIP, THBF_DISABLED, THBF_ENABLED,
+        ITaskbarList3, TaskbarList, THBF_DISABLED, THBF_ENABLED, THBN_CLICKED, THB_FLAGS, THB_ICON,
+        THB_TOOLTIP, THUMBBUTTON, THUMBBUTTONFLAGS, THUMBBUTTONMASK,
     };
     use windows::Win32::UI::WindowsAndMessaging::{
         CallWindowProcW, CreateIconIndirect, DefWindowProcW, RegisterWindowMessageW,
@@ -150,7 +158,13 @@ mod taskbar {
     static APP: OnceLock<tauri::AppHandle> = OnceLock::new();
 
     const IDS: [u32; 5] = [1, 2, 3, 4, 5];
-    const ACTIONS: [&str; 5] = ["toggleShuffle", "previous", "togglePlay", "next", "cycleRepeat"];
+    const ACTIONS: [&str; 5] = [
+        "toggleShuffle",
+        "previous",
+        "togglePlay",
+        "next",
+        "cycleRepeat",
+    ];
 
     pub fn attach(app: &tauri::AppHandle) {
         let _ = APP.set(app.clone());
@@ -236,14 +250,32 @@ mod taskbar {
     fn paint(hwnd: HWND) {
         let state = super::current();
         let icons = [
-            icon(if state.shuffle { Glyph::ShuffleOn } else { Glyph::ShuffleOff }, true),
+            icon(
+                if state.shuffle {
+                    Glyph::ShuffleOn
+                } else {
+                    Glyph::ShuffleOff
+                },
+                true,
+            ),
             icon(Glyph::Previous, true),
-            icon(if state.playing { Glyph::Pause } else { Glyph::Play }, true),
+            icon(
+                if state.playing {
+                    Glyph::Pause
+                } else {
+                    Glyph::Play
+                },
+                true,
+            ),
             icon(Glyph::Next, true),
             icon(super::repeat_glyph(state.repeat), true),
         ];
         let tips = [
-            if state.shuffle { "Shuffle: On" } else { "Shuffle: Off" },
+            if state.shuffle {
+                "Shuffle: On"
+            } else {
+                "Shuffle: Off"
+            },
             "Previous",
             if state.playing { "Pause" } else { "Play" },
             "Next",
@@ -272,9 +304,7 @@ mod taskbar {
         }
         unsafe {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-            let Ok(taskbar: ITaskbarList3) =
-                CoCreateInstance(&TaskbarList, None, CLSCTX_INPROC_SERVER)
-            else {
+            let Ok(taskbar) = CoCreateInstance(&TaskbarList, None, CLSCTX_INPROC_SERVER) else {
                 return;
             };
             let _ = taskbar.HrInit();

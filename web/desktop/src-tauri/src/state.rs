@@ -37,11 +37,9 @@ pub struct AppState {
 
 impl AppState {
     pub fn load(app: &AppHandle) -> Self {
-        let root = crate::paths::ensure_app_folders(app).unwrap_or_else(|_| crate::paths::app_root(app));
-        let user_data = app
-            .path()
-            .app_data_dir()
-            .unwrap_or_else(|_| root.clone());
+        let root =
+            crate::paths::ensure_app_folders(app).unwrap_or_else(|_| crate::paths::app_root(app));
+        let user_data = app.path().app_data_dir().unwrap_or_else(|_| root.clone());
         let desktop = FileStorage::new(user_data.join("bitchord-desktop.json"));
 
         let stored = desktop.get(Some(&json!("settings")));

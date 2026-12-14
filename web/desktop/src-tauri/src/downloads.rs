@@ -23,7 +23,8 @@ pub fn clean_name(name: &str) -> String {
     let mut cleaned = String::with_capacity(name.len());
     let mut last_was_dash = false;
     for ch in name.chars() {
-        let bad = ch.is_control() || matches!(ch, '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*');
+        let bad =
+            ch.is_control() || matches!(ch, '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*');
         if bad {
             if !last_was_dash {
                 cleaned.push('-');
@@ -86,7 +87,8 @@ pub fn reveal(app: &AppHandle, path: Option<&str>) -> bool {
                 .extension()
                 .map(|e| format!(".{}", e.to_string_lossy().to_ascii_lowercase()))
                 .unwrap_or_default();
-            if target != dir && target.starts_with(&dir) && AUDIO_EXTENSIONS.contains(&ext.as_str()) {
+            if target != dir && target.starts_with(&dir) && AUDIO_EXTENSIONS.contains(&ext.as_str())
+            {
                 #[cfg(windows)]
                 {
                     let _ = std::process::Command::new("explorer")

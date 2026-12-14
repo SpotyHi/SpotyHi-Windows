@@ -56,16 +56,7 @@ fn sd_rounded_box(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn sd_triangle(
-    px: f64,
-    py: f64,
-    ax: f64,
-    ay: f64,
-    bx: f64,
-    by: f64,
-    cx: f64,
-    cy: f64,
-) -> f64 {
+fn sd_triangle(px: f64, py: f64, ax: f64, ay: f64, bx: f64, by: f64, cx: f64, cy: f64) -> f64 {
     let e0x = bx - ax;
     let e0y = by - ay;
     let e1x = cx - bx;
@@ -144,8 +135,10 @@ fn glyph_sample(glyph: Glyph, px: f64, py: f64) -> f64 {
             .min(sd_rounded_box(px, py, 20.6, 16.0, 2.5, 8.6, 1.1)),
         Glyph::Previous => sd_rounded_box(px, py, 8.8, 16.0, 1.4, 7.6, 0.7)
             .min(sd_triangle(px, py, 23.2, 8.4, 12.2, 16.0, 23.2, 23.6) - 0.7),
-        Glyph::Next => sd_triangle(px, py, 8.8, 8.4, 19.8, 16.0, 8.8, 23.6) - 0.7
-            .min(sd_rounded_box(px, py, 23.2, 16.0, 1.4, 7.6, 0.7)),
+        Glyph::Next => {
+            sd_triangle(px, py, 8.8, 8.4, 19.8, 16.0, 8.8, 23.6)
+                - 0.7.min(sd_rounded_box(px, py, 23.2, 16.0, 1.4, 7.6, 0.7))
+        }
         Glyph::ShuffleOff => sd_shuffle_shape(px, py),
         Glyph::ShuffleOn => sd_shuffle_shape(px, py).min(sd_circle(px, py, 16.0, 25.0, 1.4)),
         Glyph::RepeatOff => sd_repeat_loop(px, py),
@@ -196,6 +189,9 @@ mod tests {
     fn bitmaps_are_opaque_where_drawn() {
         let bitmap = render(Glyph::Play, true, ICON_SIZE);
         assert_eq!(bitmap.len(), ICON_SIZE * ICON_SIZE * 4);
-        assert!(bitmap.chunks(4).any(|px| px[3] > 0), "the play triangle drew nothing");
+        assert!(
+            bitmap.chunks(4).any(|px| px[3] > 0),
+            "the play triangle drew nothing"
+        );
     }
 }

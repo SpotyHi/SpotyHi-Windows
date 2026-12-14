@@ -34,7 +34,9 @@ pub fn show_main_window(app: &AppHandle) {
 /// Vite dev server. Everything else a link points at is opened outside.
 fn is_app_origin(url: &Url) -> bool {
     match url.host_str() {
-        Some(host) => host == "localhost" || host == "127.0.0.1" || host.ends_with("tauri.localhost"),
+        Some(host) => {
+            host == "localhost" || host == "127.0.0.1" || host.ends_with("tauri.localhost")
+        }
         None => false,
     }
 }

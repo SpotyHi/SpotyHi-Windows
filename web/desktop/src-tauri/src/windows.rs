@@ -59,7 +59,8 @@ const FINISHED: [Finish; 2] = [
     Finish {
         start: |url| url.starts_with("https://accounts.google.com/"),
         landed: |url| {
-            url.starts_with("https://music.youtube.com/") || url.starts_with("https://www.youtube.com/")
+            url.starts_with("https://music.youtube.com/")
+                || url.starts_with("https://www.youtube.com/")
         },
         cookie: "SAPISID",
     },
@@ -107,7 +108,9 @@ pub fn open(app: &AppHandle, windows: &BrowserWindows, url: &str) -> Option<u32>
                     if let Some(window) = app.get_webview_window(&label) {
                         let signed_in = window
                             .cookies()
-                            .map(|cookies| cookies.iter().any(|cookie| cookie.name() == cookie_name))
+                            .map(|cookies| {
+                                cookies.iter().any(|cookie| cookie.name() == cookie_name)
+                            })
                             .unwrap_or(false);
                         if signed_in {
                             let _ = window.close();
@@ -153,7 +156,13 @@ pub fn close(windows: &BrowserWindows, id: u32) {
 }
 
 pub fn close_all(windows: &BrowserWindows) {
-    let taken: Vec<WebviewWindow> = windows.map.lock().unwrap().drain().map(|(_, w)| w).collect();
+    let taken: Vec<WebviewWindow> = windows
+        .map
+        .lock()
+        .unwrap()
+        .drain()
+        .map(|(_, w)| w)
+        .collect();
     for window in taken {
         let _ = window.close();
     }
