@@ -119,7 +119,7 @@ export default function DesktopSettingsPage() {
                 </div>
               </div>
               {status && (
-                <div className="px-4 pb-4 type-callout text-secondary">{status}</div>
+                <div className="px-4 pb-5 type-callout text-secondary">{status}</div>
               )}
             </section>
           </>

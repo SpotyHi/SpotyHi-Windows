@@ -41,14 +41,27 @@ export function useIsDarkTheme(): boolean {
  * `has-theme-override`). The text colours that sit on it are switched in
  * tokens.css by `data-tint`.
  */
+/** Scales a #rrggbb colour's channels, to keep a bright artwork tint from lighting up a dark page. */
+function darken(hex: string, factor: number): string {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return hex;
+  const value = Number.parseInt(match[1], 16);
+  const channel = (shift: number) => Math.round(((value >> shift) & 0xff) * factor);
+  return `#${((channel(16) << 16) | (channel(8) << 8) | channel(0)).toString(16).padStart(6, '0')}`;
+}
+
 export function usePageTint(color: ArtworkColor | null) {
+  const isDark = useIsDarkTheme();
   useEffect(() => {
     const page = document.getElementById('scrollable-page');
     if (!page || !color) return;
     const owner = Symbol('page-tint');
     activeTintOwner = owner;
-    page.style.setProperty('--page-tint', color.background);
-    page.dataset.tint = color.dark ? 'dark' : 'light';
+    // In the dark theme a light artwork colour would turn the whole page
+    // bright: keep it as a hint and switch the text to the on-dark colours.
+    const keepDark = isDark && !color.dark;
+    page.style.setProperty('--page-tint', keepDark ? darken(color.background, 0.35) : color.background);
+    page.dataset.tint = color.dark || isDark ? 'dark' : 'light';
     setActiveTint(color);
     return () => {
       if (activeTintOwner !== owner) return;
@@ -57,7 +70,7 @@ export function usePageTint(color: ArtworkColor | null) {
       delete page.dataset.tint;
       setActiveTint(null);
     };
-  }, [color]);
+  }, [color, isDark]);
 }
 
 /**
