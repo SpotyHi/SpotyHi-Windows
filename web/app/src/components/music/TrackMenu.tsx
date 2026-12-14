@@ -82,7 +82,8 @@ const isAddonKey = (videoId: string) => videoId.startsWith('src:');
 /** The link YouTube Music's own Share gives. */
 const shareUrl = (videoId: string) => `https://music.youtube.com/watch?v=${videoId}`;
 
-function PlaylistChoices({ videoId, onDone, onBack }: { videoId: string; onDone: () => void; onBack: () => void }) {
+/** The "Add to Playlist" submenu: new playlist first, then the account's own. */
+export function PlaylistChoices({ videoId, onDone, onBack }: { videoId: string; onDone: () => void; onBack: () => void }) {
   const options = usePlaylistOptions(videoId, true);
   const add = useAddToPlaylist();
   return (

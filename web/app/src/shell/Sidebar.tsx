@@ -1,4 +1,4 @@
-import { ArrowUpRight, Download, ListMusic, Settings } from 'lucide-react';
+import { ArrowUpRight, Download, ListMusic, Settings, Star } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { MdOutlineExtension } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router';
@@ -10,7 +10,7 @@ import {
   ArtistsIcon,
   HomeIcon,
   MadeForYouIcon,
-  NewIcon,
+  ExploreIcon,
   RecentlyAddedIcon,
   SearchIcon,
   SongsIcon,
@@ -20,7 +20,7 @@ import { hrefFor } from '@/components/music/links';
 import { isQueueSourceCurrent } from '@/components/music/nowPlayingMatch';
 import { PlayingIndicator } from '@/components/music/PlayingIndicator';
 import { config } from '@/config';
-import { LIBRARY_SECTIONS, type LibrarySection } from '@/data/music/library';
+import { LIBRARY_SECTIONS, LIKED_MUSIC_PLAYLIST, type LibrarySection } from '@/data/music/library';
 import { useLibraryPlaylists, useSignedIn } from '@/data/music/queries';
 import { useSpotifyPlaylists } from '@/data/spotify/queries';
 import { useExtensionUpdate } from '@/extension/useExtensionUpdate';
@@ -43,7 +43,7 @@ interface NavItem {
 const PRIMARY: NavItem[] = [
   { to: '/search', label: 'Search', Icon: SearchIcon },
   { to: '/home', label: 'Home', Icon: HomeIcon },
-  { to: '/new', label: 'New', Icon: NewIcon },
+  { to: '/new', label: 'Explore', Icon: ExploreIcon },
 ];
 
 const LIBRARY_ICONS: Record<Exclude<LibrarySection, 'playlists'>, NavItem['Icon']> = {
@@ -147,7 +147,12 @@ function LibraryNav({ onNavigate }: { onNavigate: () => void }) {
             <li key={playlist.id}>
               <SectionNavLink to={hrefFor(playlist) ?? '/library/playlists'} className={item} onNavigate={onNavigate}>
                 <span className={icon}>
-                  <ListMusic size={17} strokeWidth={1.8} />
+                  {/* Liked Music holds what's been starred, so it wears the star itself. */}
+                  {playlist.id === LIKED_MUSIC_PLAYLIST || playlist.title === 'Liked Music' ? (
+                    <Star size={17} strokeWidth={1.8} fill="currentColor" />
+                  ) : (
+                    <ListMusic size={17} strokeWidth={1.8} />
+                  )}
                 </span>
                 <span className={navLabel}>{playlist.title}</span>
                 {isCurrent && (

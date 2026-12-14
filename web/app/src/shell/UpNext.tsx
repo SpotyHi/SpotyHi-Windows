@@ -1,13 +1,17 @@
 ﻿import { party, useParty } from '@/party/listenTogether';
-import { Infinity as InfinityIcon, MoreHorizontal, X } from 'lucide-react';
+import { ChevronRight, Infinity as InfinityIcon, MoreHorizontal, X } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Menu, MenuHeader, MenuItem, MenuSeparator } from '@/components/Menu';
 import { desktop } from '@/desktop';
+import { AddToPlaylistIcon, DislikeFilledIcon, DislikeIcon, LikeFilledIcon, LikeIcon } from '@/components/icons/MenuIcons';
 import { Artwork } from '@/components/music/Artwork';
 import { formatDuration } from '@/components/music/links';
+import { PlaylistChoices } from '@/components/music/TrackMenu';
+import { useLikeStatus, useSetDisliked, useSetLiked, useSignedIn } from '@/data/music/queries';
 import { autoplaySectionStart, upcomingUserQueueIndices, type QueueEntry } from '@/playback/queue/timeline';
 import { useTurnOnAutomix } from '@/shell/AutomixWarning';
 import { CROSSFADE_CHOICES, usePlayer } from '@/state/player';
+import { toast } from '@/state/toast';
 
 // Circular buttons matching FullScreenPlayer's ╬ô├┐├Ñ and ╬ô├»┬╗ circles (key colour when AutoPlay is on).
 const circleButton =
@@ -15,6 +19,39 @@ const circleButton =
 const list = 'flex flex-col';
 
 /** A row: 55px, [art] 40px [title] 1fr [right] 40px, gap 12px, radius 6px; a key-colour line where a drag would drop. */
+/** Like and Dislike for a YouTube track, as the row menu's items; mounted only while that menu is open. */
+function LikeDislikeItems({ videoId }: { videoId: string }) {
+  const signedIn = useSignedIn();
+  const status = useLikeStatus(signedIn ? videoId : null);
+  const setLiked = useSetLiked();
+  const setDisliked = useSetDisliked();
+  const liked = status.data === 'LIKE';
+  const disliked = status.data === 'DISLIKE';
+  if (!signedIn) return null;
+  return (
+    <>
+      <MenuItem
+        icon={liked ? <LikeFilledIcon size={17} /> : <LikeIcon size={17} />}
+        disabled={status.isPending || setLiked.isPending}
+        onSelect={() =>
+          setLiked.mutate({ videoId, liked: !liked }, { onError: () => toast('Couldn’t update your likes') })
+        }
+      >
+        {liked ? 'Liked' : 'Like'}
+      </MenuItem>
+      <MenuItem
+        icon={disliked ? <DislikeFilledIcon size={17} /> : <DislikeIcon size={17} />}
+        disabled={status.isPending || setDisliked.isPending}
+        onSelect={() =>
+          setDisliked.mutate({ videoId, disliked: !disliked }, { onError: () => toast('Couldn’t update your rating') })
+        }
+      >
+        {disliked ? 'Disliked' : 'Dislike'}
+      </MenuItem>
+    </>
+  );
+}
+
 function Row({
   entry,
   at,
@@ -30,9 +67,16 @@ function Row({
 }) {
   const { jumpTo, removeAt, playNext } = usePlayer.getState();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [view, setView] = useState<'main' | 'playlists'>('main');
   const [over, setOver] = useState(false);
-  const close = useCallback(() => setAnchor(null), []);
+  // Closes the menu and starts it at its root again next time.
+  const close = useCallback(() => {
+    setAnchor(null);
+    setView('main');
+  }, []);
   const { track } = entry;
+  // A saved file or an addon's row: no account to rate it with or playlist to add it to.
+  const ownSong = !track.videoId.startsWith('src:');
 
   return (
     <li
@@ -85,20 +129,39 @@ function Row({
       </div>
       {anchor && (
         <Menu anchor={anchor} onClose={close} label={track.title}>
-          <MenuItem onSelect={() => (close(), jumpTo(at))}>Play Now</MenuItem>
-          <MenuItem
-            onSelect={() => {
-              close();
-              removeAt(at);
-              playNext([track], entry.source);
-            }}
-          >
-            Play Next
-          </MenuItem>
-          <MenuSeparator />
-          <MenuItem destructive onSelect={() => (close(), removeAt(at))}>
-            Remove from Up Next
-          </MenuItem>
+          {view === 'playlists' ? (
+            <PlaylistChoices videoId={track.videoId} onDone={close} onBack={() => setView('main')} />
+          ) : (
+            <>
+              <MenuItem onSelect={() => (close(), jumpTo(at))}>Play Now</MenuItem>
+              <MenuItem
+                onSelect={() => {
+                  close();
+                  removeAt(at);
+                  playNext([track], entry.source);
+                }}
+              >
+                Play Next
+              </MenuItem>
+              {ownSong && (
+                <>
+                  <MenuSeparator />
+                  <MenuItem
+                    icon={<AddToPlaylistIcon size={17} />}
+                    trailing={<ChevronRight size={14} />}
+                    onSelect={() => setView('playlists')}
+                  >
+                    Add to playlist
+                  </MenuItem>
+                  <LikeDislikeItems videoId={track.videoId} />
+                </>
+              )}
+              <MenuSeparator />
+              <MenuItem destructive onSelect={() => (close(), removeAt(at))}>
+                Remove from Up Next
+              </MenuItem>
+            </>
+          )}
         </Menu>
       )}
     </li>

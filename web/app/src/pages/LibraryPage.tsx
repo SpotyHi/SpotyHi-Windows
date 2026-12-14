@@ -67,7 +67,7 @@ export default function LibraryPage() {
     <>
       <PageHeader title={title} />
       {section === 'playlists' && (
-        <div className="mx-(--body-gutter) mb-4">
+        <div className="mx-(--body-gutter) mt-4 mb-4">
           <button className={newPlaylistButton} onClick={() => openNewPlaylist()}>
             <Plus size={16} strokeWidth={2.4} />
             <span>New playlist</span>

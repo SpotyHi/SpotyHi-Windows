@@ -6,12 +6,12 @@ import type { SVGProps } from 'react';
 
 export type NavIconProps = Omit<SVGProps<SVGSVGElement>, 'children'> & { size?: number };
 
-function make(paths: { d: string; fillOpacity?: number; transform?: string }[]) {
+function make(paths: { d: string; fillOpacity?: number; transform?: string; fillRule?: 'evenodd' | 'nonzero' }[]) {
   return function NavIcon({ size = 28, ...props }: NavIconProps) {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-        {paths.map(({ d, fillOpacity, transform }) => (
-          <path key={d.slice(0, 24)} d={d} fillOpacity={fillOpacity} transform={transform} />
+        {paths.map(({ d, fillOpacity, transform, fillRule }) => (
+          <path key={d.slice(0, 24)} d={d} fillOpacity={fillOpacity} transform={transform} fillRule={fillRule} />
         ))}
       </svg>
     );
@@ -36,6 +36,18 @@ export const NewIcon = make([
     fillOpacity: 0.95,
     d: 'M9.92 11.354c.966 0 1.453-.487 1.453-1.49v-3.4c0-1.004-.487-1.483-1.453-1.483H6.452C5.487 4.981 5 5.46 5 6.464v3.4c0 1.003.487 1.49 1.452 1.49zm7.628 0c.965 0 1.452-.487 1.452-1.49v-3.4c0-1.004-.487-1.483-1.452-1.483h-3.46c-.974 0-1.46.479-1.46 1.483v3.4c0 1.003.486 1.49 1.46 1.49zm-7.65-1.073h-3.43q-.397.002-.396-.418v-3.4q-.002-.41.396-.41h3.43c.265 0 .402.137.402.41v3.4c0 .281-.137.418-.403.418m7.634 0h-3.43c-.273 0-.402-.137-.402-.418v-3.4c0-.273.129-.41.403-.41h3.43q.396 0 .395.41v3.4q.002.42-.396.418m-7.612 8.7c.966 0 1.453-.48 1.453-1.483v-3.407c0-.996-.487-1.483-1.453-1.483H6.452c-.965 0-1.452.487-1.452 1.483v3.407c0 1.004.487 1.483 1.452 1.483zm7.628 0c.965 0 1.452-.48 1.452-1.483v-3.407c0-.996-.487-1.483-1.452-1.483h-3.46c-.974 0-1.46.487-1.46 1.483v3.407c0 1.004.486 1.483 1.46 1.483zm-7.65-1.072h-3.43q-.397 0-.396-.41v-3.4c0-.282.13-.418.396-.418h3.43c.265 0 .402.136.402.418v3.4c0 .273-.137.41-.403.41m7.634 0h-3.43c-.273 0-.402-.137-.402-.41v-3.4c0-.282.129-.418.403-.418h3.43c.265 0 .395.136.395.418v3.4q.002.41-.396.41',
   },
+]);
+
+/** A compass: the sidebar's Explore row (YouTube Music's own Explore icon, redrawn in this box). */
+export const ExploreIcon = make([
+  {
+    // The ring, as one path with a hole punched through it.
+    fillRule: 'evenodd',
+    d: 'M3.6 12a8.4 8.4 0 1 0 16.8 0 8.4 8.4 0 1 0-16.8 0ZM5.5 12a6.5 6.5 0 1 1 13 0 6.5 6.5 0 1 1-13 0Z',
+  },
+  // The needle: one diamond along its long axis, split into two flanks so one reads dimmer than the other.
+  { fillOpacity: 0.55, d: 'M16.4 7.6 10.5 10.5 7.6 16.4Z' },
+  { d: 'M16.4 7.6 13.5 13.5 7.6 16.4Z' },
 ]);
 
 export const RecentlyAddedIcon = make([

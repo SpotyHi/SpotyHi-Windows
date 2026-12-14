@@ -38,7 +38,7 @@ import {
   type Paged,
 } from './api';
 import { isLibrarySection, LIKED_MUSIC_PLAYLIST, type LibrarySection } from './library';
-import type { AlbumPage, BrowseLink, BrowsePage, HeaderInfo, PlaylistPage, Shelf, Track } from './types';
+import type { AlbumPage, BrowseLink, BrowsePage, HeaderInfo, MusicItem, PlaylistPage, Shelf, Track } from './types';
 
 // TanStack Query for every browse request (prompt §1: caching, dedupe,
 // retries). YouTube requests need the extension, so every query waits for it;
@@ -316,16 +316,37 @@ export function useAddToPlaylist() {
 }
 
 /** Everything that lists the user's playlists, refetched after they change. */
-function invalidatePlaylistLists(): void {
-  void queryClient.invalidateQueries({ queryKey: ['music', 'library'] });
-  void queryClient.invalidateQueries({ queryKey: ['music', 'playlist-options'] });
+function invalidatePlaylistLists(): Promise<unknown> {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['music', 'library'] }),
+    queryClient.invalidateQueries({ queryKey: ['music', 'playlist-options'] }),
+  ]);
 }
 
 /** Make a playlist (optionally with its first songs): the sidebar and All Playlists refresh. */
 export function useCreatePlaylist() {
   return useMutation({
     mutationFn: ({ title, videoIds }: { title: string; videoIds: string[] }) => createPlaylist(title, videoIds),
-    onSettled: invalidatePlaylistLists,
+    onSuccess: async (playlistId, { title }) => {
+      // Refetch both lists, then put the playlist in the sidebar regardless:
+      // YouTube's library page can take a moment to list a playlist it just made.
+      await invalidatePlaylistLists();
+      const item: MusicItem = {
+        kind: 'playlist',
+        id: playlistId,
+        title,
+        subtitle: '',
+        artists: [],
+        album: null,
+        thumbnail: null,
+        wide: false,
+        durationSec: null,
+        explicit: false,
+      };
+      queryClient.setQueryData<MusicItem[]>(['music', 'library', 'sidebar-playlists'], (old) =>
+        old?.some((playlist) => playlist.id === playlistId) ? old : [item, ...(old ?? [])],
+      );
+    },
   });
 }
 
