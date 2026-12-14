@@ -210,7 +210,7 @@ function Transport() {
 const chromeButton =
   'grid size-8 place-items-center rounded-full text-secondary transition-[background-color,color] duration-100 ease-in hover:bg-quinary hover:text-primary';
 const chrome = `absolute z-1 ${chromeButton}`;
-const artworkLayer = 'absolute inset-0 size-full rounded-[inherit] object-cover opacity-0 transition-opacity duration-300 ease-in';
+const artworkLayer = 'absolute inset-0 size-full rounded-[inherit] object-cover [object-position:center_35%] opacity-0 transition-opacity duration-300 ease-in';
 
 /** How long the pointer can rest before a playing music video hides its controls. */
 const IDLE_MS = 3000;
@@ -907,10 +907,10 @@ export function FullScreenPlayer() {
                     )}
                     {/* Cached 34px thumbnail as base layer until the 600px cover decodes. */}
                     <img
-                      src={sizedArtwork(nowPlaying.artworkUrl, 34)}
+                      src={artHidden ? highestArtwork(nowPlaying.artworkUrl) : sizedArtwork(nowPlaying.artworkUrl, 34)}
                       alt=""
                       referrerPolicy="no-referrer"
-                      className="absolute inset-0 size-full rounded-[inherit] object-cover"
+                      className="absolute inset-0 size-full rounded-[inherit] object-cover [object-position:center_35%]"
                     />
                     <img
                       key={nowPlaying.artworkUrl}
