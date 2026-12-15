@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="web/desktop/build/icon.svg" alt="Spooty" width="96" />
+
 # Spooty
 
 **The SpotyHi desktop music player for Windows**
