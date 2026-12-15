@@ -4,7 +4,7 @@ import { startPartySync } from '@/party/partySync';
 import { useDiscordPresence } from '@/playback/discordPresence';
 import { startHistoryReporting } from '@/playback/historyReporting';
 import { startLivePresence } from '@/playback/livePresence';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { config } from '@/config';
 import { useExtension } from '@/extension/useExtension';
@@ -70,6 +70,8 @@ export function AppShell() {
   const scrollRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   useRouteMemoryAndScroll(scrollRef, contentRef);
+  // Search draws its own glass bar at the top, so the fixed strip is skipped there.
+  const searchPage = useLocation().pathname.startsWith('/search');
 
   // Scale and dim the underlying page imperatively while the full-screen player or a modal is open.
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -138,11 +140,14 @@ export function AppShell() {
           {/* The drag strip over the page, as glass (Search's header material):
               content scrolls blurred under it and the window buttons sit on it.
               One strip, as tall as the buttons (44px), so the two blend without
-              an edge; only the page's side, never the navigation. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed top-0 right-0 left-(--web-navigation-width) z-(--z-web-chrome) h-11 bg-header-material [backdrop-filter:saturate(180%)_blur(20px)] max-sm:left-0"
-          />
+              an edge; only the page's side, never the navigation. Search draws
+              its own glass bar at the top, so there it stays single-layered. */}
+          {!searchPage && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed top-0 right-0 left-(--web-navigation-width) z-(--z-web-chrome) h-11 bg-header-material [backdrop-filter:saturate(180%)_blur(20px)] max-sm:left-0"
+            />
+          )}
         </>
       )}
       <WindowControls />
