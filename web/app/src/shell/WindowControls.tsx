@@ -25,7 +25,9 @@ export function WindowControls() {
 
   return (
     <div
-      className="fixed top-0 right-0 z-(--z-web-chrome) flex"
+      // Glass only under the buttons (as the Search bar's), so the page's
+      // content scrolls blurred underneath them instead of running into them.
+      className="fixed top-0 right-0 z-(--z-web-chrome) flex bg-header-material [backdrop-filter:saturate(180%)_blur(20px)]"
       data-tint={pageTint ? (pageTint.dark ? 'dark' : 'light') : undefined}
       style={
         {
