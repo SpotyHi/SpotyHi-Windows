@@ -25,9 +25,7 @@ export function WindowControls() {
 
   return (
     <div
-      // Opaque over the page behind it: the content scrolls under this corner
-      // and must not run into the buttons (it matches the page's own tint).
-      className="fixed top-0 right-0 z-(--z-web-chrome) flex bg-page data-tint:bg-(--page-tint)"
+      className="fixed top-0 right-0 z-(--z-web-chrome) flex"
       data-tint={pageTint ? (pageTint.dark ? 'dark' : 'light') : undefined}
       style={
         {
