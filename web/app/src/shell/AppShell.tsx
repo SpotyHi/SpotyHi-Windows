@@ -130,10 +130,19 @@ export function AppShell() {
     <div className="grid h-full grid-rows-[minmax(0,1fr)_auto]">
       {/* Frameless window drag region for the desktop app. */}
       {config.desktop && (
-        <div
-          className="fixed inset-x-0 top-0 z-(--z-web-chrome) h-8"
-          style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
-        />
+        <>
+          <div
+            className="fixed inset-x-0 top-0 z-(--z-web-chrome) h-8"
+            style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
+          />
+          {/* The drag strip over the page, as glass (Search's header material):
+              content scrolls blurred under it and the window buttons sit on it.
+              Only the page's side, never the navigation. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed top-0 right-0 left-(--web-navigation-width) z-(--z-web-chrome) h-8 bg-header-material [backdrop-filter:saturate(180%)_blur(20px)] max-sm:left-0"
+          />
+        </>
       )}
       <WindowControls />
       <div ref={canvasRef} className="relative min-h-0 overflow-hidden">
