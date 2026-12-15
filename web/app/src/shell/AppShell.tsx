@@ -137,10 +137,11 @@ export function AppShell() {
           />
           {/* The drag strip over the page, as glass (Search's header material):
               content scrolls blurred under it and the window buttons sit on it.
-              Only the page's side, never the navigation. */}
+              One strip, as tall as the buttons (44px), so the two blend without
+              an edge; only the page's side, never the navigation. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed top-0 right-0 left-(--web-navigation-width) z-(--z-web-chrome) h-8 bg-header-material [backdrop-filter:saturate(180%)_blur(20px)] max-sm:left-0"
+            className="pointer-events-none fixed top-0 right-0 left-(--web-navigation-width) z-(--z-web-chrome) h-11 bg-header-material [backdrop-filter:saturate(180%)_blur(20px)] max-sm:left-0"
           />
         </>
       )}

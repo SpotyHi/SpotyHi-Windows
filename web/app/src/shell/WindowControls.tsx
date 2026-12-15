@@ -25,9 +25,9 @@ export function WindowControls() {
 
   return (
     <div
-      // Glass only under the buttons (as the Search bar's), so the page's
-      // content scrolls blurred underneath them instead of running into them.
-      className="fixed top-0 right-0 z-(--z-web-chrome) flex bg-header-material [backdrop-filter:saturate(180%)_blur(20px)]"
+      // No background of its own: the full-width glass strip (AppShell) is the
+      // one surface, and the buttons blend into it.
+      className="fixed top-0 right-0 z-(--z-web-chrome) flex"
       data-tint={pageTint ? (pageTint.dark ? 'dark' : 'light') : undefined}
       style={
         {
