@@ -1,7 +1,7 @@
 {
   "name": "@spotyhi/desktop",
   "private": true,
-  "version": "0.0.10",
+  "version": "0.0.11",
   "description": "Spooty for Windows, macOS and Linux",
   "author": "SpotyHi",
   "homepage": "https://spotyhi.in",
