@@ -39,15 +39,6 @@ function useRecentlyPlayed(): Track[] {
   return first.filter((t) => !seen.has(t.videoId) && seen.add(t.videoId)).slice(0, RECENT_LIMIT);
 }
 
-/** The Home title, sticky at the top with Search's glass: content scrolls under it, and the window controls sit on it. */
-function HomeHeader() {
-  return (
-    <div className="sticky top-0 z-[calc(var(--z-default)+5)] before:absolute before:inset-0 before:-z-1 before:bg-header-material before:[backdrop-filter:saturate(180%)_blur(20px)]">
-      <PageHeader title="Home" />
-    </div>
-  );
-}
-
 /** YouTube Music's home feed, as Apple's Home: shelf after shelf, more as you scroll. */
 export default function HomePage() {
   const { missing } = useYouTubeReady();
@@ -73,7 +64,7 @@ export default function HomePage() {
   if (missing) {
     return (
       <>
-        <HomeHeader />
+        <PageHeader title="Home" />
         <NeedsExtension />
       </>
     );
@@ -82,7 +73,7 @@ export default function HomePage() {
   if (home.isError && !home.data) {
     return (
       <>
-        <HomeHeader />
+        <PageHeader title="Home" />
         <LoadError error={home.error} onRetry={() => void home.refetch()} />
       </>
     );
@@ -95,7 +86,7 @@ export default function HomePage() {
     .filter((shelf) => !(recent.length > 0 && shelf.title.trim().toLowerCase() === RECENT_TITLE.toLowerCase()));
   return (
     <>
-      <HomeHeader />
+      <PageHeader title="Home" />
       <SignInToSeeMore />
       {recent.length > 0 && <TrackShelf title={RECENT_TITLE} to="/library/recent" tracks={recent} source={RECENT_SOURCE} />}
       <Shelves shelves={shelves} />
