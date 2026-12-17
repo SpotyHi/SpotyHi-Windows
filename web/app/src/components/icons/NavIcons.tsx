@@ -38,16 +38,15 @@ export const NewIcon = make([
   },
 ]);
 
-/** A compass: the sidebar's Explore row (YouTube Music's own Explore icon, redrawn in this box). */
+/** A compass: the sidebar's Explore row, drawn solid like the rest of the set. */
 export const ExploreIcon = make([
   {
     // The ring, as one path with a hole punched through it.
     fillRule: 'evenodd',
-    d: 'M3.6 12a8.4 8.4 0 1 0 16.8 0 8.4 8.4 0 1 0-16.8 0ZM5.5 12a6.5 6.5 0 1 1 13 0 6.5 6.5 0 1 1-13 0Z',
+    d: 'M3.5 12a8.5 8.5 0 1 0 17 0 8.5 8.5 0 1 0-17 0ZM5.4 12a6.6 6.6 0 1 1 13.2 0 6.6 6.6 0 1 1-13.2 0Z',
   },
-  // The needle: one diamond along its long axis, split into two flanks so one reads dimmer than the other.
-  { fillOpacity: 0.55, d: 'M16.4 7.6 10.5 10.5 7.6 16.4Z' },
-  { d: 'M16.4 7.6 13.5 13.5 7.6 16.4Z' },
+  // The needle: a filled kite along the north-east axis.
+  { d: 'M16.3 7.7 13.5 13.5 7.7 16.3 10.5 10.5Z' },
 ]);
 
 export const RecentlyAddedIcon = make([
